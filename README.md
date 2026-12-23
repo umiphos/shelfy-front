@@ -7,7 +7,7 @@ sus clientes pueden ver y usar para pedir directo por WhatsApp.
 Este repositorio es el frontend (React + Vite). El backend vive en un
 repositorio separado (FastAPI + PostgreSQL).
 
-Producción: [precioinbox.com](https://precioinbox.com)
+Producción: [precioinbox.com](https://precioinbox.com).
 
 ## Flujo principal
 
