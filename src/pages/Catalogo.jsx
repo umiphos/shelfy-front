@@ -56,25 +56,21 @@ function Catalogo() {
       }
     })();
   }, [slug]);
-  const visible = useMemo(
-    () => products.filter((p) => p.status !== "hidden"),
-    [products],
-  );
   const cats = useMemo(
     () => [
       "Todos",
-      ...Array.from(new Set(visible.map((p) => p.category).filter(Boolean))),
+      ...Array.from(new Set(products.map((p) => p.category).filter(Boolean))),
     ],
-    [visible],
+    [products],
   );
   const filtered = useMemo(
     () =>
-      visible.filter(
+      products.filter(
         (p) =>
           (category === "Todos" || p.category === category) &&
           (!query || p.name.toLowerCase().includes(query.toLowerCase())),
       ),
-    [visible, category, query],
+    [products, category, query],
   );
   if (loading)
     return (
@@ -110,8 +106,8 @@ function Catalogo() {
                 {catalog.name}
               </h1>
               <p className="mt-3 text-sm text-paper/60">
-                {visible.length}{" "}
-                {visible.length === 1 ? "producto" : "productos"} disponibles en
+                {products.length}{" "}
+                {products.length === 1 ? "producto" : "productos"} disponibles en
                 el catálogo.
               </p>
             </div>
