@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal, Store } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
-import { API_BASE, imageUrl } from "../lib/api";
+import { API_BASE, imageUrl, productPath } from "../lib/api";
 import { publicAvailability } from "../lib/availability";
 
 function Catalogo() {
@@ -19,7 +19,9 @@ function Catalogo() {
   useEffect(() => {
     (async () => {
       try {
-        const cr = await fetch(`${API_BASE}/api/catalogs/public/${slug}`);
+        const cr = await fetch(
+          `${API_BASE}/api/catalogs/public/${encodeURIComponent(slug)}`,
+        );
         if (!cr.ok) {
           setMessage("No se encontró el catálogo.");
           return;
@@ -30,7 +32,9 @@ function Catalogo() {
           return;
         }
         setCatalog(c);
-        const pr = await fetch(`${API_BASE}/api/products/${c.id}`);
+        const pr = await fetch(
+          `${API_BASE}/api/products/public/${encodeURIComponent(c.slug)}`,
+        );
         if (!pr.ok) {
           setMessage("No se pudieron cargar los productos.");
           return;
@@ -155,7 +159,7 @@ function Catalogo() {
               const cover = images[p.id]?.[0];
               return (
                 <Link
-                  to={`/productos/${p.id}`}
+                  to={productPath(catalog.slug, p.id)}
                   key={p.id}
                   className="group overflow-hidden rounded-2xl border border-ink/10 bg-paper-soft transition hover:-translate-y-1 hover:border-ink/20 hover:shadow-xl hover:shadow-ink/8"
                 >
@@ -196,7 +200,7 @@ function Catalogo() {
           </div>
         )}
       </main>
-      <SiteFooter note={`precioinbox.com/${catalog.slug}/catalogo`} />
+      <SiteFooter note={`precioinbox.com/catalogo/${catalog.slug}`} />
     </div>
   );
 }

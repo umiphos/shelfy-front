@@ -1,5 +1,9 @@
 export const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
+export function productPath(slug, productId) {
+  return `/catalogo/${encodeURIComponent(slug)}/${encodeURIComponent(productId)}`;
+}
+
 export function imageUrl(path) {
   if (!path) return "";
   return `${API_BASE}${path}`;

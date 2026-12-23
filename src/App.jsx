@@ -19,8 +19,8 @@ export default function App() {
         <Route path="/productos" element={<Productos />} />
         <Route path="/productos/nuevo" element={<ProductoForm />} />
         <Route path="/productos/:productId/editar" element={<ProductoForm />} />
-        <Route path="/productos/:productId" element={<Producto />} />
         <Route path="/catalogo/:slug" element={<Catalogo />} />
+        <Route path="/catalogo/:slug/:productId" element={<Producto />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
