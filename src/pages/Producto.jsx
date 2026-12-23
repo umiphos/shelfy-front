@@ -1,22 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Check,
-  ExternalLink,
-  MessageCircle,
-  Share2,
-  Truck,
-} from "lucide-react";
+import { ArrowLeft, Check, MessageCircle, Share2, Truck } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
-import { API_BASE, imageUrl } from "../lib/api";
+import { API_BASE, imageUrl, productPath } from "../lib/api";
 import { publicAvailability } from "../lib/availability";
 import { whatsappOrderLink } from "../lib/whatsapp";
 
 function Producto() {
-  const { productId } = useParams();
+  const { slug, productId } = useParams();
+  return (
+    <ProductDetail
+      key={productPath(slug, productId)}
+      slug={slug}
+      productId={productId}
+    />
+  );
+}
+
+function ProductDetail({ slug, productId }) {
   const [product, setProduct] = useState(null);
   const [images, setImages] = useState([]);
   const [active, setActive] = useState(0);
@@ -27,7 +30,9 @@ function Producto() {
   useEffect(() => {
     (async () => {
       try {
-        const r = await fetch(`${API_BASE}/api/products/item/${productId}`);
+        const r = await fetch(
+          `${API_BASE}/api/products/public/${encodeURIComponent(slug)}/${encodeURIComponent(productId)}`,
+        );
         if (!r.ok) {
           setMessage("No se encontró el producto.");
           return;
@@ -35,7 +40,7 @@ function Producto() {
         const p = await r.json();
         setProduct(p);
         const [ir, cr] = await Promise.all([
-          fetch(`${API_BASE}/api/products/${productId}/images`),
+          fetch(`${API_BASE}/api/products/${p.id}/images`),
           fetch(`${API_BASE}/api/categories`),
         ]);
         if (ir.ok) setImages(await ir.json());
@@ -46,20 +51,25 @@ function Producto() {
         setLoading(false);
       }
     })();
-  }, [productId]);
+  }, [slug, productId]);
   async function share() {
-    const url = window.location.href;
+    const url = new URL(productPath(slug, product.id), window.location.origin)
+      .href;
     if (navigator.share) {
       try {
         await navigator.share({ title: product.name, url });
-      } catch {}
-      return;
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
     }
     try {
       await navigator.clipboard.writeText(url);
       setShared(true);
       setTimeout(() => setShared(false), 1800);
-    } catch {}
+    } catch {
+      window.prompt("Copia el enlace del producto", url);
+    }
   }
   if (loading)
     return (
@@ -78,7 +88,7 @@ function Producto() {
           <div className="rounded-3xl border border-ink/10 bg-paper-soft p-10 text-center">
             <h2 className="font-display text-2xl font-bold">{message}</h2>
             <Link
-              to="/"
+              to={`/catalogo/${encodeURIComponent(slug)}`}
               className="mt-5 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper"
             >
               Volver
@@ -97,12 +107,12 @@ function Producto() {
     <div className="min-h-screen bg-paper text-ink">
       <Nameplate />
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-6">
-        <button
-          onClick={() => window.history.back()}
+        <Link
+          to={`/catalogo/${encodeURIComponent(slug)}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-ink/55 hover:text-ink"
         >
           <ArrowLeft size={16} /> Volver al catálogo
-        </button>
+        </Link>
         <div className="mt-7 grid gap-8 lg:grid-cols-12 lg:gap-12">
           <section className="lg:col-span-7">
             <div className="overflow-hidden rounded-[28px] border border-ink/10 bg-paper-soft shadow-sm">

@@ -12,8 +12,8 @@ Producción: [precioinbox.com](https://precioinbox.com)
 ## Flujo principal
 
 - **Público**: `/catalogo/:slug` muestra el catálogo de un negocio,
-  `/productos/:productId` muestra el detalle de un producto con botón
-  de "Pedir por WhatsApp".
+  `/catalogo/:slug/:productId` abre la ficha con su código público
+  (por ejemplo, `/catalogo/mi-negocio/PI12345678`) y el botón de "Pedir por WhatsApp".
 - **Dueño del negocio**: `/registro` y `/login` para crear cuenta,
   `/panel` para administrar el catálogo, `/productos` para dar de
   alta y editar productos.
