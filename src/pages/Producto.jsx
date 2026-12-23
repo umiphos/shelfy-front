@@ -55,20 +55,16 @@ function ProductDetail({ slug, productId }) {
   async function share() {
     const url = new URL(productPath(slug, product.id), window.location.origin)
       .href;
-    if (navigator.share) {
-      try {
+    try {
+      if (navigator.share) {
         await navigator.share({ title: product.name, url });
         return;
-      } catch (error) {
-        if (error.name === "AbortError") return;
       }
-    }
-    try {
       await navigator.clipboard.writeText(url);
       setShared(true);
       setTimeout(() => setShared(false), 1800);
     } catch {
-      window.prompt("Copia el enlace del producto", url);
+      return;
     }
   }
   if (loading)
