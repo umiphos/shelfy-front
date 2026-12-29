@@ -81,6 +81,7 @@ function ProductoForm() {
   }
   function selectFiles(e) {
     const selected = Array.from(e.target.files || []);
+    e.target.value = "";
     if (existing.length + files.length + selected.length > 5) {
       setImageMessage("El producto puede tener máximo 5 imágenes.");
       return;
@@ -92,6 +93,10 @@ function ProductoForm() {
     }
     setImageMessage("");
     setFiles((f) => [...f, ...selected]);
+  }
+  function removeSelected(index) {
+    setFiles((current) => current.filter((_, i) => i !== index));
+    setImageMessage("");
   }
   async function removeExisting(id) {
     const r = await fetch(`${API_BASE}/api/products/images/${id}`, {
@@ -213,7 +218,7 @@ function ProductoForm() {
                   <Input
                     name="quantity"
                     type="number"
-                    min="0"
+                    min="1"
                     step="1"
                     value={form.quantity}
                     onChange={change}
@@ -338,9 +343,20 @@ function ProductoForm() {
                     key={`${file.name}-${i}`}
                     className="relative aspect-square overflow-hidden rounded-2xl border border-brand/30 bg-brand-soft"
                   >
-                    <div className="grid h-full place-items-center p-3 text-center text-xs font-semibold text-brand">
-                      {file.name}
+                    <div className="grid h-full place-items-center px-2 pb-2 pt-10 text-center text-xs font-semibold text-brand">
+                      <span className="line-clamp-2 break-all" title={file.name}>
+                        {file.name}
+                      </span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => removeSelected(i)}
+                      disabled={saving}
+                      aria-label={`Quitar ${file.name}`}
+                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-red-600 shadow disabled:opacity-50"
+                    >
+                      <X size={15} />
+                    </button>
                   </div>
                 ))}
               </div>
