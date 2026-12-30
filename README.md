@@ -33,7 +33,12 @@ npm run dev
 ```
 
 Requiere una variable de entorno `VITE_API_BASE_URL` apuntando al
-backend (ver `.env.example`).
+backend (ver `.env.example`). Abre el frontend en `http://localhost:5173`
+y usa `http://localhost:8000` para la API. Usar el mismo hostname permite
+que el navegador envíe la cookie de sesión al API.
+
+Para el panel publicado, usa un origen HTTPS del mismo sitio que la API,
+como `https://precioinbox.com` para `https://api.precioinbox.com`.
 
 ```bash
 npm run build    # build de producción
