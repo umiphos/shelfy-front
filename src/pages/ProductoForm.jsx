@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ImagePlus, X, Upload } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
-import { API_BASE, getStoredUser, imageUrl } from "../lib/api";
+import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
 import { Button, Card, Field, Input, Select, Textarea } from "../components/UI";
 
 const initial = {
@@ -40,7 +40,10 @@ function ProductoForm() {
     }
     Promise.all([
       fetch(`${API_BASE}/api/categories`).then((r) => r.json()),
-      fetch(`${API_BASE}/api/catalogs/${u.id}`).then((r) => r.json()),
+      sessionFetch(`${API_BASE}/api/catalogs/${u.id}`).then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      }),
     ])
       .then(async ([cats, cat]) => {
         setCategories(cats || []);
@@ -48,11 +51,12 @@ function ProductoForm() {
           navigate("/panel");
           return;
         }
-        setCatalog(cat);
         if (editing) {
-          const p = await fetch(
+          const response = await sessionFetch(
             `${API_BASE}/api/products/item/${productId}`,
-          ).then((r) => r.json());
+          );
+          if (!response.ok) throw new Error();
+          const p = await response.json();
           setForm({
             name: p.name || "",
             price: p.price ?? "",
@@ -66,11 +70,12 @@ function ProductoForm() {
             shipping: Boolean(p.shipping),
             whatsapp: p.whatsapp || "",
           });
-          const imgs = await fetch(
+          const imgs = await sessionFetch(
             `${API_BASE}/api/products/${productId}/images`,
           ).then((r) => r.json());
           setExisting(imgs || []);
         }
+        setCatalog(cat);
       })
       .catch(() => setMessage("No se pudo cargar la información."))
       .finally(() => setLoading(false));
@@ -99,7 +104,7 @@ function ProductoForm() {
     setImageMessage("");
   }
   async function removeExisting(id) {
-    const r = await fetch(`${API_BASE}/api/products/images/${id}`, {
+    const r = await sessionFetch(`${API_BASE}/api/products/images/${id}`, {
       method: "DELETE",
     });
     if (r.ok) setExisting((x) => x.filter((i) => i.id !== id));
@@ -129,7 +134,7 @@ function ProductoForm() {
         shipping: form.shipping,
         whatsapp: form.whatsapp || null,
       };
-      const r = await fetch(
+      const r = await sessionFetch(
         editing
           ? `${API_BASE}/api/products/${productId}`
           : `${API_BASE}/api/products`,
@@ -147,10 +152,13 @@ function ProductoForm() {
       for (const file of files) {
         const fd = new FormData();
         fd.append("file", file);
-        const ir = await fetch(`${API_BASE}/api/products/${d.id}/images`, {
-          method: "POST",
-          body: fd,
-        });
+        const ir = await sessionFetch(
+          `${API_BASE}/api/products/${d.id}/images`,
+          {
+            method: "POST",
+            body: fd,
+          },
+        );
         if (!ir.ok) {
           const idata = await ir.json();
           setMessage(idata.detail || "No se pudo subir una de las imágenes.");
@@ -188,6 +196,10 @@ function ProductoForm() {
         </div>
         {loading ? (
           <p className="py-16 text-center text-sm text-ink/50">Cargando…</p>
+        ) : !catalog ? (
+          <p role="alert" className="py-16 text-center text-sm text-red-700">
+            {message}
+          </p>
         ) : (
           <form onSubmit={submit} className="mt-8 space-y-5">
             <Card className="p-6 sm:p-8">
@@ -344,7 +356,10 @@ function ProductoForm() {
                     className="relative aspect-square overflow-hidden rounded-2xl border border-brand/30 bg-brand-soft"
                   >
                     <div className="grid h-full place-items-center px-2 pb-2 pt-10 text-center text-xs font-semibold text-brand">
-                      <span className="line-clamp-2 break-all" title={file.name}>
+                      <span
+                        className="line-clamp-2 break-all"
+                        title={file.name}
+                      >
                         {file.name}
                       </span>
                     </div>

@@ -13,3 +13,12 @@ export function getStoredUser() {
   const raw = localStorage.getItem("user");
   return raw ? JSON.parse(raw) : null;
 }
+
+export async function sessionFetch(url, options) {
+  const response = await fetch(url, { ...options, credentials: "include" });
+  if (response.status === 401) {
+    localStorage.removeItem("user");
+    window.location.replace("/login");
+  }
+  return response;
+}
