@@ -11,12 +11,11 @@ import {
 } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
-import { API_BASE, getStoredUser } from "../lib/api";
+import { API_BASE, getStoredUser, sessionFetch } from "../lib/api";
 import { Button, Card, Field, Input } from "../components/UI";
 
 function Panel() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
   const [catalog, setCatalog] = useState(null);
   const [count, setCount] = useState(null);
   const [name, setName] = useState("");
@@ -30,8 +29,7 @@ function Panel() {
       navigate("/login");
       return;
     }
-    setUser(u);
-    fetch(`${API_BASE}/api/catalogs/${u.id}`)
+    sessionFetch(`${API_BASE}/api/catalogs/${u.id}`)
       .then((r) => {
         if (!r.ok) throw new Error();
         return r.json();
@@ -39,7 +37,7 @@ function Panel() {
       .then((d) => {
         setCatalog(d);
         if (d)
-          return fetch(`${API_BASE}/api/products/${d.id}`)
+          return sessionFetch(`${API_BASE}/api/products/${d.id}`)
             .then((r) => (r.ok ? r.json() : []))
             .then((p) => setCount(p.length));
       })
@@ -51,10 +49,10 @@ function Panel() {
     setMessage("");
     setSaving(true);
     try {
-      const r = await fetch(`${API_BASE}/api/catalogs`, {
+      const r = await sessionFetch(`${API_BASE}/api/catalogs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, user_id: user.id }),
+        body: JSON.stringify({ name }),
       });
       const d = await r.json();
       if (!r.ok) {
@@ -70,9 +68,17 @@ function Panel() {
       setSaving(false);
     }
   }
-  function logout() {
-    localStorage.removeItem("user");
-    navigate("/login");
+  async function logout() {
+    try {
+      const response = await sessionFetch(`${API_BASE}/api/logout`, {
+        method: "POST",
+      });
+      if (!response.ok) throw new Error();
+      localStorage.removeItem("user");
+      navigate("/login");
+    } catch {
+      setMessage("No se pudo cerrar la sesión. Intenta de nuevo.");
+    }
   }
   function copy() {
     navigator.clipboard?.writeText(

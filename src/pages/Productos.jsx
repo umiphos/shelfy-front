@@ -4,7 +4,7 @@ import { ArrowLeft, Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
-import { API_BASE, getStoredUser, imageUrl } from "../lib/api";
+import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
 import { ownerAvailability } from "../lib/availability";
 import { Button, Card } from "../components/UI";
 
@@ -21,24 +21,32 @@ function Productos() {
       navigate("/login");
       return;
     }
-    fetch(`${API_BASE}/api/catalogs/${u.id}`)
-      .then((r) => r.json())
+    sessionFetch(`${API_BASE}/api/catalogs/${u.id}`)
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
       .then((d) => {
         if (!d) {
           navigate("/panel");
           return;
         }
         setCatalog(d);
-        return fetch(`${API_BASE}/api/products/${d.id}`);
+        return sessionFetch(`${API_BASE}/api/products/${d.id}`);
       })
-      .then((r) => (r ? r.json() : null))
+      .then((r) => {
+        if (r && !r.ok) throw new Error();
+        return r ? r.json() : null;
+      })
       .then(async (d) => {
         if (!d) return;
         setProducts(d);
         const map = {};
         await Promise.all(
           d.map(async (p) => {
-            const r = await fetch(`${API_BASE}/api/products/${p.id}/images`);
+            const r = await sessionFetch(
+              `${API_BASE}/api/products/${p.id}/images`,
+            );
             if (r.ok) map[p.id] = await r.json();
           }),
         );
@@ -54,7 +62,7 @@ function Productos() {
       )
     )
       return;
-    const r = await fetch(`${API_BASE}/api/products/${id}`, {
+    const r = await sessionFetch(`${API_BASE}/api/products/${id}`, {
       method: "DELETE",
     });
     if (!r.ok) {

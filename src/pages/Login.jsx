@@ -17,6 +17,7 @@ function Login() {
     try {
       const r = await fetch(`${API_BASE}/api/login`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: fd.get("email"),
