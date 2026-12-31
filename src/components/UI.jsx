@@ -1,12 +1,13 @@
 import { forwardRef } from "react";
+import { Link } from "react-router-dom";
 import { cn } from "../lib/cn";
 
 const buttonVariants = {
   primary:
-    "bg-primary text-on-primary hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/20",
+    "bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/20",
   dark: "bg-secondary text-on-secondary hover:-translate-y-0.5 hover:shadow-lg hover:shadow-secondary/20",
   outline:
-    "border border-text/20 bg-surface text-text hover:border-text/40 hover:bg-surface-hover",
+    "border border-border bg-surface text-text hover:border-border-hover hover:bg-surface-hover",
   ghost: "bg-transparent text-text/70 hover:bg-text/5 hover:text-text",
   whatsapp:
     "bg-whatsapp text-on-whatsapp hover:-translate-y-0.5 hover:shadow-lg hover:shadow-whatsapp-shadow/15",
@@ -41,8 +42,13 @@ export function Button({ className, variant, size, ...props }) {
   );
 }
 
-export function LinkButton({ className, variant, size, ...props }) {
-  return <a className={buttonClasses(variant, size, className)} {...props} />;
+export function LinkButton({ to, className, variant, size, ...props }) {
+  const classes = buttonClasses(variant, size, className);
+  return to != null ? (
+    <Link to={to} className={classes} {...props} />
+  ) : (
+    <a className={classes} {...props} />
+  );
 }
 
 const controlClasses =
@@ -116,8 +122,10 @@ export function Badge({ variant = "available", className, children }) {
 export function Field({ label, hint, children }) {
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-semibold text-text">{label}</label>
-      {children}
+      <label className="block space-y-2">
+        <span className="block text-sm font-semibold text-text">{label}</span>
+        {children}
+      </label>
       {hint && <p className="text-xs leading-relaxed text-text/50">{hint}</p>}
     </div>
   );

@@ -37,6 +37,7 @@
   --color-error-soft: var(--error-soft);
   --color-error-hover: var(--error-hover);
   --color-error-border: var(--error-border);
+  --color-border-hover: var(--border-hover);
   --color-border-subtle: var(--border-subtle);
 }
 
