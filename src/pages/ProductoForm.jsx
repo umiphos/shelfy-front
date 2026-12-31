@@ -48,14 +48,29 @@ function ProductoForm() {
       return;
     }
     Promise.all([
-      fetch(`${API_BASE}/api/categories`).then((r) => r.json()),
+      fetch(`${API_BASE}/api/categories`).then(async (r) => {
+        if (!r.ok) throw new Error();
+        const list = await r.json();
+        if (
+          !Array.isArray(list) ||
+          list.some(
+            (c) =>
+              !Number.isInteger(c?.id) ||
+              c.active !== true ||
+              typeof c.name !== "string",
+          )
+        ) {
+          throw new Error();
+        }
+        return list;
+      }),
       sessionFetch(`${API_BASE}/api/catalogs/${u.id}`).then((r) => {
         if (!r.ok) throw new Error();
         return r.json();
       }),
     ])
       .then(async ([cats, cat]) => {
-        setCategories(cats || []);
+        setCategories(cats);
         if (!cat) {
           navigate("/panel");
           return;
@@ -119,10 +134,14 @@ function ProductoForm() {
     if (r.ok) setExisting((x) => x.filter((i) => i.id !== id));
     else setImageMessage("No se pudo eliminar la imagen.");
   }
+  const categoryId = Number(form.category_id);
+  const validCategory =
+    form.category_id !== "" && categories.some((c) => c.id === categoryId);
+
   async function submit(e) {
     e.preventDefault();
     setMessage("");
-    if (!catalog) return;
+    if (!catalog || !validCategory) return;
     if (!editing && existing.length + files.length === 0) {
       setImageMessage("Agrega al menos una imagen antes de publicar.");
       return;
@@ -133,7 +152,7 @@ function ProductoForm() {
         catalog_id: catalog.id,
         name: form.name,
         price: Number(form.price),
-        category_id: Number(form.category_id),
+        category_id: categoryId,
         quantity: Number(form.quantity),
         status: form.status,
         description: form.description || null,
@@ -250,11 +269,18 @@ function ProductoForm() {
                 <Field label="Categoría">
                   <Select
                     name="category_id"
-                    value={form.category_id}
+                    value={validCategory ? categoryId : ""}
+                    disabled={!categories.length}
                     onChange={change}
                     required
                   >
-                    <option value="">Selecciona una categoría</option>
+                    <option value="">
+                      {!categories.length
+                        ? "No hay categorías disponibles"
+                        : form.category_id && !validCategory
+                          ? "Categoría inactiva o inexistente. Selecciona otra"
+                          : "Selecciona una categoría"}
+                    </option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
@@ -415,7 +441,7 @@ function ProductoForm() {
               >
                 Cancelar
               </LinkButton>
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" disabled={saving || !categories.length}>
                 <Upload size={16} />
                 {saving
                   ? "Guardando..."
