@@ -51,15 +51,17 @@ Edita `src/themes/colors.css`. Las ocho variables principales controlan acciones
 fondo (`--background`), tarjetas y campos (`--surface`), texto (`--text`),
 descripciones (`--text-muted`) y contornos (`--border`).
 
-En esta etapa los componentes conservan sus clases originales. Los alias
-conectan esas clases con la paleta. El tono suave `--brand-soft` conserva su
-valor original. Los estados nuevos y los colores fijos en las vistas se
-integrarán al migrar cada componente.
+Los botones y enlaces de `UI.jsx` comparten tamaños y variantes. Los campos
+comparten borde y foco. Usa las clases del tema en los componentes nuevos.
+Para ajustar los indicadores de inventario revisa `--success`, `--warning`
+y `--warning-soft`. Las páginas pendientes de migración aún usan alias
+y algunos colores fijos.
 
 ### Validación manual
 
 1. Con `npm run dev`, compara inicio, login, panel y un catálogo con la versión
-   anterior. Revisa también la selección de texto.
+   anterior. Revisa el menú móvil, la selección de texto, los botones y el
+   foco al navegar con Tab. Compara las etiquetas de disponibilidad.
 2. Cambia temporalmente `--primary` y `--background` en local y recarga.
    Comprueba los botones principales, el fondo y el contenido de la etiqueta
    `meta[name="theme-color"]`, que se calcula al iniciar la aplicación.

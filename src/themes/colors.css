@@ -19,6 +19,17 @@
   --info: var(--text);
   --whatsapp: #25d366;
 
+  --on-primary: var(--background);
+  --on-secondary: var(--background);
+  --surface-hover: var(--color-white);
+  --on-whatsapp: var(--color-white);
+  --whatsapp-shadow: var(--color-green-900);
+  --warning-soft: var(--brand-soft);
+  --error-soft: var(--color-red-50);
+  --error-hover: var(--color-red-100);
+  --error-border: var(--color-red-200);
+  --border-subtle: color-mix(in oklab, var(--border) 66.6667%, transparent);
+
   /* Compatibilidad con las vistas actuales hasta migrar sus clases. */
   --brand: var(--primary);
   --brand-soft: #fbe5d8;

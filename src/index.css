@@ -28,6 +28,16 @@
   --color-error: var(--error);
   --color-info: var(--info);
   --color-whatsapp: var(--whatsapp);
+  --color-on-primary: var(--on-primary);
+  --color-on-secondary: var(--on-secondary);
+  --color-surface-hover: var(--surface-hover);
+  --color-on-whatsapp: var(--on-whatsapp);
+  --color-whatsapp-shadow: var(--whatsapp-shadow);
+  --color-warning-soft: var(--warning-soft);
+  --color-error-soft: var(--error-soft);
+  --color-error-hover: var(--error-hover);
+  --color-error-border: var(--error-border);
+  --color-border-subtle: var(--border-subtle);
 }
 
 * {
