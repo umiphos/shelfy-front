@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Search, SlidersHorizontal, Store } from "lucide-react";
 import Nameplate from "../components/Nameplate";
+import { Input } from "../components/UI";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
 import { API_BASE, imageUrl, productPath } from "../lib/api";
@@ -76,7 +77,7 @@ function Catalogo() {
     return (
       <>
         <Nameplate />
-        <main className="mx-auto max-w-6xl px-5 py-20 text-center text-sm text-ink/50">
+        <main className="mx-auto max-w-6xl px-5 py-20 text-center text-sm text-text-muted">
           Abriendo el catálogo…
         </main>
       </>
@@ -86,26 +87,26 @@ function Catalogo() {
       <>
         <Nameplate />
         <main className="mx-auto max-w-6xl px-5 py-20">
-          <div className="rounded-3xl border border-ink/10 bg-paper-soft p-10 text-center">
+          <div className="rounded-3xl border border-border-subtle bg-surface p-10 text-center">
             <h2 className="font-display text-2xl font-bold">{message}</h2>
           </div>
         </main>
       </>
     );
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-background text-text">
       <Nameplate />
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-6">
-        <section className="rounded-[28px] bg-ink p-7 text-paper sm:p-10">
+        <section className="rounded-[28px] bg-secondary p-7 text-on-secondary sm:p-10">
           <div className="flex items-start justify-between gap-5">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-paper/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.15em] text-paper/70">
+              <span className="inline-flex items-center gap-2 rounded-full bg-on-secondary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.15em] text-on-secondary/70">
                 <Store size={13} /> Catálogo
               </span>
               <h1 className="mt-5 font-display text-4xl font-bold leading-tight sm:text-5xl">
                 {catalog.name}
               </h1>
-              <p className="mt-3 text-sm text-paper/60">
+              <p className="mt-3 text-sm text-on-secondary/60">
                 {products.length}{" "}
                 {products.length === 1 ? "producto" : "productos"} disponibles en
                 el catálogo.
@@ -118,8 +119,9 @@ function Catalogo() {
             {cats.map((c) => (
               <button
                 key={c}
+                aria-pressed={category === c}
                 onClick={() => setCategory(c)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${category === c ? "bg-brand text-paper" : "border border-ink/10 bg-paper-soft text-ink/60 hover:border-ink/25"}`}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${category === c ? "bg-primary text-on-primary" : "border border-border-subtle bg-surface text-text-muted hover:border-border-hover"}`}
               >
                 {c}
               </button>
@@ -128,23 +130,24 @@ function Catalogo() {
           <label className="relative block lg:w-64">
             <Search
               size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/35"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
             />
-            <input
+            <Input
+              aria-label="Buscar producto"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar producto"
-              className="w-full rounded-full border border-ink/10 bg-paper-soft py-2.5 pl-10 pr-4 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+              className="rounded-full py-2.5 pl-10"
             />
           </label>
         </div>
         {filtered.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-ink/10 bg-paper-soft p-12 text-center">
-            <SlidersHorizontal className="mx-auto text-ink/30" />
+          <div className="mt-8 rounded-3xl border border-border-subtle bg-surface p-12 text-center">
+            <SlidersHorizontal className="mx-auto text-text-muted" />
             <h2 className="mt-4 font-display text-xl font-bold">
               No encontramos productos
             </h2>
-            <p className="mt-2 text-sm text-ink/50">
+            <p className="mt-2 text-sm text-text-muted">
               Prueba con otra búsqueda o categoría.
             </p>
           </div>
@@ -157,9 +160,9 @@ function Catalogo() {
                 <Link
                   to={productPath(catalog.slug, p.id)}
                   key={p.id}
-                  className="group overflow-hidden rounded-2xl border border-ink/10 bg-paper-soft transition hover:-translate-y-1 hover:border-ink/20 hover:shadow-xl hover:shadow-ink/8"
+                  className="group overflow-hidden rounded-2xl border border-border-subtle bg-surface transition hover:-translate-y-1 hover:border-border-hover hover:shadow-xl hover:shadow-text/8"
                 >
-                  <div className="relative aspect-square overflow-hidden bg-ink/5">
+                  <div className="relative aspect-square overflow-hidden bg-text/5">
                     {cover ? (
                       <img
                         src={imageUrl(cover.url)}
@@ -167,7 +170,7 @@ function Catalogo() {
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="grid h-full place-items-center text-xs font-bold uppercase text-ink/25">
+                      <div className="grid h-full place-items-center text-xs font-bold uppercase text-text-muted">
                         Sin foto
                       </div>
                     )}
@@ -185,7 +188,7 @@ function Catalogo() {
                       <span className="font-display text-lg font-bold">
                         ${p.price}
                       </span>
-                      <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-ink/40">
+                      <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-text-muted">
                         {p.category}
                       </span>
                     </div>
