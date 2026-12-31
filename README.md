@@ -55,8 +55,8 @@ Los botones y enlaces de `UI.jsx` comparten tamaños y variantes. Los campos
 comparten borde y foco. Usa las clases del tema en los componentes nuevos.
 Para ajustar los indicadores de inventario revisa `--success`, `--warning`
 y `--warning-soft`. Sus valores son independientes de la marca.
-Las páginas pendientes de migración aún usan alias
-y algunos colores fijos.
+La portada, el catálogo y la ficha pública usan la paleta central. Las vistas
+de autenticación y administración aún conservan algunos estilos anteriores.
 
 ### Validación manual
 
@@ -70,4 +70,8 @@ y algunos colores fijos.
    Prueba pasar el cursor y presionar un botón principal. Pulsa la etiqueta
    de un campo para enfocarlo. Abre «Ver público» desde el panel y comprueba
    que «Inicio» en el menú móvil del catálogo lleva a la portada.
-4. Revierte los valores de prueba y recarga antes de publicar.
+4. En móvil y escritorio, abre el catálogo de ejemplo desde la portada.
+   Filtra por categoría, busca un nombre sin resultados y limpia la búsqueda.
+   Abre un producto, cambia la foto si hay varias y revisa las acciones
+   de compartir y pedir por WhatsApp cuando estén disponibles.
+5. Revierte los valores de prueba y recarga antes de publicar.

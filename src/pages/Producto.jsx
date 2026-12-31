@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Check, MessageCircle, Share2, Truck } from "lucide-react";
 import Nameplate from "../components/Nameplate";
+import { Button, LinkButton } from "../components/UI";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
 import { API_BASE, imageUrl, productPath } from "../lib/api";
@@ -71,7 +72,7 @@ function ProductDetail({ slug, productId }) {
     return (
       <>
         <Nameplate />
-        <main className="mx-auto max-w-6xl px-5 py-20 text-center text-sm text-ink/50">
+        <main className="mx-auto max-w-6xl px-5 py-20 text-center text-sm text-text-muted">
           Cargando producto…
         </main>
       </>
@@ -81,14 +82,15 @@ function ProductDetail({ slug, productId }) {
       <>
         <Nameplate />
         <main className="mx-auto max-w-6xl px-5 py-20">
-          <div className="rounded-3xl border border-ink/10 bg-paper-soft p-10 text-center">
+          <div className="rounded-3xl border border-border-subtle bg-surface p-10 text-center">
             <h2 className="font-display text-2xl font-bold">{message}</h2>
-            <Link
+            <LinkButton
               to={`/catalogo/${encodeURIComponent(slug)}`}
-              className="mt-5 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper"
+              variant="dark"
+              className="mt-5 py-3"
             >
               Volver
-            </Link>
+            </LinkButton>
           </div>
         </main>
       </>
@@ -100,18 +102,18 @@ function ProductDetail({ slug, productId }) {
     "General / Otros";
   const main = images[active] || images[0];
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-background text-text">
       <Nameplate />
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-6">
         <Link
           to={`/catalogo/${encodeURIComponent(slug)}`}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-ink/55 hover:text-ink"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
         >
           <ArrowLeft size={16} /> Volver al catálogo
         </Link>
         <div className="mt-7 grid gap-8 lg:grid-cols-12 lg:gap-12">
           <section className="lg:col-span-7">
-            <div className="overflow-hidden rounded-[28px] border border-ink/10 bg-paper-soft shadow-sm">
+            <div className="overflow-hidden rounded-[28px] border border-border-subtle bg-surface shadow-sm">
               <div className="aspect-square sm:aspect-[4/3]">
                 {main ? (
                   <img
@@ -120,7 +122,7 @@ function ProductDetail({ slug, productId }) {
                     className="h-full w-full object-contain object-center"
                   />
                 ) : (
-                  <div className="grid h-full place-items-center text-sm font-semibold text-ink/30">
+                  <div className="grid h-full place-items-center text-sm font-semibold text-text-muted">
                     Sin foto
                   </div>
                 )}
@@ -131,8 +133,10 @@ function ProductDetail({ slug, productId }) {
                 {images.map((img, i) => (
                   <button
                     key={img.id}
+                    aria-label={`Ver imagen ${i + 1}`}
+                    aria-pressed={i === active}
                     onClick={() => setActive(i)}
-                    className={`size-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === active ? "border-brand" : "border-transparent"}`}
+                    className={`size-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === active ? "border-primary" : "border-transparent"}`}
                   >
                     <img
                       src={imageUrl(img.url)}
@@ -145,7 +149,7 @@ function ProductDetail({ slug, productId }) {
             )}
           </section>
           <section className="lg:col-span-5 lg:py-4">
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">
               {category}
             </p>
             <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">
@@ -158,7 +162,7 @@ function ProductDetail({ slug, productId }) {
               <StatusBadge label={a.label} variant={a.variant} />
             </div>
             {product.description && (
-              <p className="mt-6 text-[15px] leading-7 text-ink-soft">
+              <p className="mt-6 text-[15px] leading-7 text-text-muted">
                 {product.description}
               </p>
             )}
@@ -166,10 +170,10 @@ function ProductDetail({ slug, productId }) {
               product.color ||
               product.size ||
               product.shipping) && (
-              <div className="mt-7 divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-paper-soft">
+              <div className="mt-7 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface">
                 {product.characteristics && (
                   <div className="p-4">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink/40">
+                    <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
                       Características
                     </span>
                     <p className="mt-1 text-sm">{product.characteristics}</p>
@@ -177,7 +181,7 @@ function ProductDetail({ slug, productId }) {
                 )}
                 {product.color && (
                   <div className="p-4">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink/40">
+                    <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
                       Color
                     </span>
                     <p className="mt-1 text-sm">{product.color}</p>
@@ -185,7 +189,7 @@ function ProductDetail({ slug, productId }) {
                 )}
                 {product.size && (
                   <div className="p-4">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ink/40">
+                    <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
                       Talla
                     </span>
                     <p className="mt-1 text-sm">{product.size}</p>
@@ -193,9 +197,9 @@ function ProductDetail({ slug, productId }) {
                 )}
                 {product.shipping && (
                   <div className="flex gap-3 p-4">
-                    <Truck size={18} className="text-brand" />
+                    <Truck size={18} className="text-primary" />
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wide text-ink/40">
+                      <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
                         Entrega
                       </span>
                       <p className="mt-1 text-sm">A domicilio disponible</p>
@@ -206,22 +210,24 @@ function ProductDetail({ slug, productId }) {
             )}
             <div className="mt-7 space-y-3">
               {product.whatsapp && (
-                <a
+                <LinkButton
+                  variant="whatsapp"
                   href={whatsappOrderLink(product.whatsapp, product.name)}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-900/10 hover:-translate-y-0.5"
+                  className="flex w-full py-3.5 font-bold shadow-lg shadow-whatsapp-shadow/10"
                 >
                   <MessageCircle size={18} /> Pedir por WhatsApp
-                </a>
+                </LinkButton>
               )}
-              <button
+              <Button
+                variant="outline"
                 onClick={share}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-ink/15 bg-paper-soft px-5 py-3.5 text-sm font-semibold hover:border-ink/30"
+                className="flex w-full py-3.5"
               >
                 {shared ? <Check size={17} /> : <Share2 size={17} />}{" "}
                 {shared ? "Enlace copiado" : "Compartir producto"}
-              </button>
+              </Button>
             </div>
           </section>
         </div>
