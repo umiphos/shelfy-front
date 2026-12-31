@@ -24,7 +24,6 @@ function ProductDetail({ slug, productId }) {
   const [product, setProduct] = useState(null);
   const [images, setImages] = useState([]);
   const [active, setActive] = useState(0);
-  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [shared, setShared] = useState(false);
@@ -40,12 +39,8 @@ function ProductDetail({ slug, productId }) {
         }
         const p = await r.json();
         setProduct(p);
-        const [ir, cr] = await Promise.all([
-          fetch(`${API_BASE}/api/products/${p.id}/images`),
-          fetch(`${API_BASE}/api/categories`),
-        ]);
+        const ir = await fetch(`${API_BASE}/api/products/${p.id}/images`);
         if (ir.ok) setImages(await ir.json());
-        if (cr.ok) setCategories(await cr.json());
       } catch {
         setMessage("No se pudo cargar el producto.");
       } finally {
@@ -97,9 +92,7 @@ function ProductDetail({ slug, productId }) {
     );
   if (!product) return null;
   const a = publicAvailability(product);
-  const category =
-    categories.find((c) => c.id === product.category_id)?.name ||
-    "General / Otros";
+  const category = [product.category, product.subcategory].filter(Boolean).join(" · ");
   const main = images[active] || images[0];
   const details = [
     ["Características", product.characteristics],
