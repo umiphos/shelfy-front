@@ -1,13 +1,24 @@
-import { Heart } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 
 // "default" desactiva todo. "manual" también exige fechas válidas.
 export const settings = {
-  mode: "default",
-  selected: "san-valentin",
+  mode: "manual",
+  selected: "ano-nuevo",
 };
 
 // En modo automático gana la primera edición vigente para la sección.
 const editions = [
+  {
+    id: "ano-nuevo",
+    label: "Año Nuevo",
+    start: "2026-12-31",
+    end: "2027-01-02",
+    enabled: true,
+    sections: ["home", "catalog", "product"],
+    palette: false,
+    decoration: Star,
+    motion: true,
+  },
   {
     id: "san-valentin",
     label: "San Valentín",

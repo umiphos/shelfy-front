@@ -84,7 +84,11 @@ Usa `ErrorMessage` para avisos de error y `--error`, `--error-soft` y
 ## Temporadas
 
 En `src/themes/config.js`, cambia `settings.mode` y publica el frontend.
-La configuración incluida deja la apariencia base en producción.
+La selección manual `ano-nuevo` muestra la franja en portada, catálogo y
+ficha del 31 de diciembre de 2026 al 2 de enero de 2027, inclusive.
+Mantiene la paleta base. Desmarca «Animaciones» para dejar las estrellas
+quietas o «Año Nuevo» para ocultarlas. La franja permite volver a activarlas.
+Desde el 3 de enero desaparece sola. San Valentín no se activa en esta selección.
 
 | Modo | Resultado |
 | --- | --- |
@@ -137,4 +141,4 @@ a localStorage, las preferencias duran hasta recargar la pestaña.
 4. Desactiva solo las animaciones y verifica que los corazones permanecen.
    Activa la reducción de movimiento del sistema y verifica que no se mueven.
    Prueba también con almacenamiento bloqueado y navega sin recargar.
-5. Elimina la variable local y restaura `mode: "default"` antes de publicar.
+5. Elimina la variable local y revierte los cambios locales de configuración antes de publicar.
