@@ -19,6 +19,7 @@ const initial = {
   name: "",
   price: "",
   category_id: "",
+  subcategory_id: "",
   quantity: "",
   status: "available",
   description: "",
@@ -34,6 +35,7 @@ function ProductoForm() {
   const editing = Boolean(productId);
   const [catalog, setCatalog] = useState(null);
   const [form, setForm] = useState(initial);
+  const [categoryError, setCategoryError] = useState(false);
   const [categories, setCategories] = useState([]);
   const [existing, setExisting] = useState([]);
   const [files, setFiles] = useState([]);
@@ -57,7 +59,11 @@ function ProductoForm() {
             (c) =>
               !Number.isInteger(c?.id) ||
               c.active !== true ||
-              typeof c.name !== "string",
+              typeof c.name !== "string" ||
+              !Array.isArray(c.subcategories ?? []) ||
+              c.subcategories?.some(
+                (sub) => !Number.isInteger(sub?.id) || typeof sub.name !== "string",
+              ),
           )
         ) {
           throw new Error();
@@ -85,6 +91,7 @@ function ProductoForm() {
             name: p.name || "",
             price: p.price ?? "",
             category_id: p.category_id ?? "",
+            subcategory_id: p.subcategory_id ?? "",
             quantity: p.quantity ?? "",
             status: p.status || "available",
             description: p.description || "",
@@ -106,6 +113,11 @@ function ProductoForm() {
   }, [navigate, editing, productId]);
   function change(e) {
     const { name, value, type, checked } = e.target;
+    if (name === "category_id") {
+      setCategoryError(false);
+      setForm((f) => ({ ...f, category_id: value, subcategory_id: "" }));
+      return;
+    }
     setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));
   }
   function selectFiles(e) {
@@ -134,14 +146,22 @@ function ProductoForm() {
     if (r.ok) setExisting((x) => x.filter((i) => i.id !== id));
     else setImageMessage("No se pudo eliminar la imagen.");
   }
-  const categoryId = Number(form.category_id);
-  const validCategory =
-    form.category_id !== "" && categories.some((c) => c.id === categoryId);
+  const categoryId = form.category_id === "" ? null : Number(form.category_id);
+  const category = categories.find((c) => c.id === categoryId);
+  const children = category?.subcategories ?? [];
+  const subcategoryId =
+    form.subcategory_id === "" ? null : Number(form.subcategory_id);
+  const unavailable =
+    subcategoryId !== null && !children.some((c) => c.id === subcategoryId);
 
   async function submit(e) {
     e.preventDefault();
     setMessage("");
-    if (!catalog || !validCategory) return;
+    if (!catalog || !category) return;
+    if (unavailable) {
+      setMessage("Elige una subcategoría activa o selecciona Sin subcategoría.");
+      return;
+    }
     if (!editing && existing.length + files.length === 0) {
       setImageMessage("Agrega al menos una imagen antes de publicar.");
       return;
@@ -153,6 +173,7 @@ function ProductoForm() {
         name: form.name,
         price: Number(form.price),
         category_id: categoryId,
+        subcategory_id: subcategoryId,
         quantity: Number(form.quantity),
         status: form.status,
         description: form.description || null,
@@ -269,7 +290,10 @@ function ProductoForm() {
                 <Field label="Categoría">
                   <Select
                     name="category_id"
-                    value={validCategory ? categoryId : ""}
+                    value={category ? categoryId : ""}
+                    aria-invalid={categoryError}
+                    aria-describedby={categoryError ? "category-error" : undefined}
+                    onInvalid={() => setCategoryError(true)}
                     disabled={!categories.length}
                     onChange={change}
                     required
@@ -277,7 +301,7 @@ function ProductoForm() {
                     <option value="">
                       {!categories.length
                         ? "No hay categorías disponibles"
-                        : form.category_id && !validCategory
+                        : form.category_id && !category
                           ? "Categoría inactiva o inexistente. Selecciona otra"
                           : "Selecciona una categoría"}
                     </option>
@@ -287,7 +311,33 @@ function ProductoForm() {
                       </option>
                     ))}
                   </Select>
+                  {categoryError && (
+                    <span id="category-error" role="alert" className="text-sm text-error">
+                      Selecciona una categoría para continuar.
+                    </span>
+                  )}
                 </Field>
+                {category && (children.length > 0 || unavailable) && (
+                  <Field label="Subcategoría (opcional)">
+                    <Select
+                      name="subcategory_id"
+                      value={form.subcategory_id}
+                      onChange={change}
+                    >
+                      <option value="">Sin subcategoría</option>
+                      {unavailable && (
+                        <option value={subcategoryId} disabled>
+                          Subcategoría inactiva. Elige otra o quítala.
+                        </option>
+                      )}
+                      {children.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
                 <Field label="Estado">
                   <Select name="status" value={form.status} onChange={change}>
                     <option value="available">Disponible</option>

@@ -161,7 +161,7 @@ function Productos() {
                         <span className="font-semibold text-text">
                           ${p.price}
                         </span>
-                        <span>{p.category}</span>
+                        <span>{[p.category, p.subcategory].filter(Boolean).join(" · ")}</span>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">

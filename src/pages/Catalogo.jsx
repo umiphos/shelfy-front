@@ -8,6 +8,23 @@ import StatusBadge from "../components/StatusBadge";
 import { API_BASE, imageUrl, productPath } from "../lib/api";
 import { publicAvailability } from "../lib/availability";
 
+function Filters({ options, selected, onSelect }) {
+  return (
+    <div className="flex gap-2 overflow-x-auto pb-1">
+      {[[null, "Todos"], ...options].map(([id, name]) => (
+        <button
+          key={id ?? "all"}
+          aria-pressed={selected === id}
+          onClick={() => onSelect(id)}
+          className="shrink-0 rounded-full border border-border-subtle bg-surface px-4 py-2 text-xs font-bold text-text-muted transition hover:border-border-hover aria-pressed:border-0 aria-pressed:bg-primary aria-pressed:text-on-primary"
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Catalogo() {
   const { slug } = useParams();
   const [catalog, setCatalog] = useState(null);
@@ -15,7 +32,12 @@ function Catalogo() {
   const [images, setImages] = useState({});
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-  const [category, setCategory] = useState("Todos");
+  const [category, setCategory] = useState(null);
+  const [subcategory, setSubcategory] = useState(null);
+  function chooseCategory(id) {
+    setCategory(id);
+    setSubcategory(null);
+  }
   const [query, setQuery] = useState("");
   useEffect(() => {
     (async () => {
@@ -41,6 +63,7 @@ function Catalogo() {
           return;
         }
         const ps = await pr.json();
+        chooseCategory(null);
         setProducts(ps);
         const map = {};
         await Promise.all(
@@ -57,21 +80,23 @@ function Catalogo() {
       }
     })();
   }, [slug]);
-  const cats = useMemo(
-    () => [
-      "Todos",
-      ...Array.from(new Set(products.map((p) => p.category).filter(Boolean))),
-    ],
-    [products],
-  );
+  const cats = new Map();
+  const subs = new Map();
+  for (const p of products) {
+    if (p.category) cats.set(p.category_id, p.category);
+    if (category !== null && p.category_id === category && p.subcategory) {
+      subs.set(p.subcategory_id, p.subcategory);
+    }
+  }
   const filtered = useMemo(
     () =>
       products.filter(
         (p) =>
-          (category === "Todos" || p.category === category) &&
+          (category === null || p.category_id === category) &&
+          (subcategory === null || p.subcategory_id === subcategory) &&
           (!query || p.name.toLowerCase().includes(query.toLowerCase())),
       ),
-    [products, category, query],
+    [products, category, subcategory, query],
   );
   if (loading)
     return (
@@ -115,17 +140,11 @@ function Catalogo() {
           </div>
         </section>
         <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {cats.map((c) => (
-              <button
-                key={c}
-                aria-pressed={category === c}
-                onClick={() => setCategory(c)}
-                className="shrink-0 rounded-full border border-border-subtle bg-surface px-4 py-2 text-xs font-bold text-text-muted transition hover:border-border-hover aria-pressed:border-0 aria-pressed:bg-primary aria-pressed:text-on-primary"
-              >
-                {c}
-              </button>
-            ))}
+          <div className="min-w-0 space-y-2">
+            <Filters options={cats} selected={category} onSelect={chooseCategory} />
+            {subs.size > 0 && (
+              <Filters options={subs} selected={subcategory} onSelect={setSubcategory} />
+            )}
           </div>
           <label className="relative block lg:w-64">
             <Search
@@ -189,7 +208,7 @@ function Catalogo() {
                         ${p.price}
                       </span>
                       <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-text-muted">
-                        {p.category}
+                        {p.subcategory || p.category}
                       </span>
                     </div>
                   </div>
