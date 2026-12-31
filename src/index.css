@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./themes/colors.css";
 
 @theme inline {
   --font-display: "Libre Baskerville", Georgia, serif;
@@ -11,17 +12,22 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-sage: var(--sage);
-  --color-whatsapp: #25d366;
-}
-
-:root {
-  --brand: #f15a24;
-  --brand-soft: #fbe5d8;
-  --paper: #f7f3e8;
-  --paper-soft: #fffdf7;
-  --ink: #173f35;
-  --ink-soft: #587169;
-  --sage: #9bb8a5;
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-whatsapp: var(--whatsapp);
 }
 
 * {
@@ -48,8 +54,8 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 ::selection {
-  background: #f15a24;
-  color: #fffdf7;
+  background: var(--primary);
+  color: var(--surface);
 }
 
 @keyframes rise {

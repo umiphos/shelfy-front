@@ -22,8 +22,7 @@ Producción: [precioinbox.com](https://precioinbox.com)
 
 - React 19 + React Router 7
 - Vite
-- CSS plano con variables de diseño (sin framework de UI), en
-  `src/index.css` (tokens) y `src/App.css` (componentes)
+- Tailwind CSS 4 y variables CSS en `src/index.css` y `src/themes/colors.css`
 
 ## Desarrollo local
 
@@ -44,3 +43,24 @@ como `https://precioinbox.com` para `https://api.precioinbox.com`.
 npm run build    # build de producción
 npm run lint      # eslint
 ```
+
+## Paleta base
+
+Edita `src/themes/colors.css`. Las ocho variables principales controlan acciones
+(`--primary`), bloques secundarios (`--secondary`), detalles (`--accent`),
+fondo (`--background`), tarjetas y campos (`--surface`), texto (`--text`),
+descripciones (`--text-muted`) y contornos (`--border`).
+
+En esta etapa los componentes conservan sus clases originales. Los alias
+conectan esas clases con la paleta. El tono suave `--brand-soft` conserva su
+valor original. Los estados nuevos y los colores fijos en las vistas se
+integrarán al migrar cada componente.
+
+### Validación manual
+
+1. Con `npm run dev`, compara inicio, login, panel y un catálogo con la versión
+   anterior. Revisa también la selección de texto.
+2. Cambia temporalmente `--primary` y `--background` en local y recarga.
+   Comprueba los botones principales, el fondo y el contenido de la etiqueta
+   `meta[name="theme-color"]`, que se calcula al iniciar la aplicación.
+3. Revierte los valores de prueba y recarga antes de publicar.
