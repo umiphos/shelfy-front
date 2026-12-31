@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ImagePlus, X, Upload } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
-import { Button, Card, Field, Input, Select, Textarea } from "../components/UI";
+import {
+  Button,
+  Card,
+  ErrorMessage,
+  Field,
+  Input,
+  LinkButton,
+  Select,
+  Textarea,
+} from "../components/UI";
 
 const initial = {
   name: "",
@@ -173,31 +182,32 @@ function ProductoForm() {
     }
   }
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-background text-text">
       <Nameplate>
-        <Link
+        <LinkButton
           to="/productos"
-          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-ink/60 hover:bg-ink/5"
+          variant="ghost"
+          className="px-4 py-2 font-medium text-text-muted"
         >
           <ArrowLeft size={15} /> Mis productos
-        </Link>
+        </LinkButton>
       </Nameplate>
       <main className="mx-auto max-w-4xl px-5 py-10 sm:px-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">
+          <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">
             {editing ? "Editar producto" : "Nuevo producto"}
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold">
             {editing ? "Edita tu producto" : "Agrega un producto"}
           </h1>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-2 text-sm text-text-muted">
             La foto y el nombre son lo primero que verá tu cliente.
           </p>
         </div>
         {loading ? (
-          <p className="py-16 text-center text-sm text-ink/50">Cargando…</p>
+          <p className="py-16 text-center text-sm text-text-muted">Cargando…</p>
         ) : !catalog ? (
-          <p role="alert" className="py-16 text-center text-sm text-red-700">
+          <p role="alert" className="py-16 text-center text-sm text-error">
             {message}
           </p>
         ) : (
@@ -267,7 +277,7 @@ function ProductoForm() {
                   <h2 className="font-display text-xl font-bold">
                     Información adicional
                   </h2>
-                  <p className="mt-1 text-xs text-ink/50">
+                  <p className="mt-1 text-xs text-text-muted">
                     Todo excepto el nombre es opcional.
                   </p>
                 </div>
@@ -305,13 +315,13 @@ function ProductoForm() {
                     placeholder="3121234567"
                   />
                 </Field>
-                <label className="flex items-center gap-3 rounded-xl border border-ink/10 bg-paper p-4 text-sm font-semibold">
+                <label className="flex items-center gap-3 rounded-xl border border-border-subtle bg-background p-4 text-sm font-semibold">
                   <input
                     name="shipping"
                     type="checkbox"
                     checked={form.shipping}
                     onChange={change}
-                    className="size-4 accent-[#F15A24]"
+                    className="size-4 accent-primary"
                   />{" "}
                   Permite entrega a domicilio
                 </label>
@@ -320,7 +330,7 @@ function ProductoForm() {
             <Card className="p-6 sm:p-8">
               <div>
                 <h2 className="font-display text-xl font-bold">Fotos</h2>
-                <p className="mt-1 text-xs text-ink/50">
+                <p className="mt-1 text-xs text-text-muted">
                   Hasta 5 imágenes, máximo 2 MB cada una. La primera es la
                   principal.
                 </p>
@@ -329,7 +339,7 @@ function ProductoForm() {
                 {existing.map((img, i) => (
                   <div
                     key={img.id}
-                    className="group relative aspect-square overflow-hidden rounded-2xl border border-ink/10 bg-ink/5"
+                    className="group relative aspect-square overflow-hidden rounded-2xl border border-border-subtle bg-text/5"
                   >
                     <img
                       src={imageUrl(img.url)}
@@ -338,13 +348,14 @@ function ProductoForm() {
                     />
                     <button
                       type="button"
+                      aria-label={`Eliminar imagen ${i + 1}`}
                       onClick={() => removeExisting(img.id)}
-                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-red-600 shadow"
+                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-surface/90 text-error shadow"
                     >
                       <X size={15} />
                     </button>
                     {i === 0 && (
-                      <span className="absolute bottom-2 left-2 rounded-full bg-ink px-2 py-1 text-[9px] font-bold text-paper">
+                      <span className="absolute bottom-2 left-2 rounded-full bg-secondary px-2 py-1 text-[9px] font-bold text-on-secondary">
                         PRINCIPAL
                       </span>
                     )}
@@ -353,9 +364,9 @@ function ProductoForm() {
                 {files.map((file, i) => (
                   <div
                     key={`${file.name}-${i}`}
-                    className="relative aspect-square overflow-hidden rounded-2xl border border-brand/30 bg-brand-soft"
+                    className="relative aspect-square overflow-hidden rounded-2xl border border-primary/30 bg-primary/10"
                   >
-                    <div className="grid h-full place-items-center px-2 pb-2 pt-10 text-center text-xs font-semibold text-brand">
+                    <div className="grid h-full place-items-center px-2 pb-2 pt-10 text-center text-xs font-semibold text-primary">
                       <span
                         className="line-clamp-2 break-all"
                         title={file.name}
@@ -368,19 +379,19 @@ function ProductoForm() {
                       onClick={() => removeSelected(i)}
                       disabled={saving}
                       aria-label={`Quitar ${file.name}`}
-                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-red-600 shadow disabled:opacity-50"
+                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-surface/90 text-error shadow disabled:opacity-50"
                     >
                       <X size={15} />
                     </button>
                   </div>
                 ))}
               </div>
-              <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink/15 bg-paper p-8 text-center transition hover:border-brand/40 hover:bg-brand-soft/30">
-                <ImagePlus className="text-brand" />
+              <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background p-8 text-center transition hover:border-primary/40 hover:bg-primary/5">
+                <ImagePlus className="text-primary" />
                 <span className="mt-2 text-sm font-semibold">
                   Agregar imágenes
                 </span>
-                <span className="mt-1 text-xs text-ink/45">
+                <span className="mt-1 text-xs text-text-muted">
                   JPG, PNG o WebP · hasta 2 MB
                 </span>
                 <input
@@ -392,23 +403,18 @@ function ProductoForm() {
                 />
               </label>
               {imageMessage && (
-                <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                  {imageMessage}
-                </p>
+                <ErrorMessage className="mt-3">{imageMessage}</ErrorMessage>
               )}
             </Card>
-            {message && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {message}
-              </div>
-            )}
+            {message && <ErrorMessage>{message}</ErrorMessage>}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Link
+              <LinkButton
                 to="/productos"
-                className="inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold text-ink/55 hover:bg-ink/5"
+                variant="ghost"
+                className="py-3 text-text-muted"
               >
                 Cancelar
-              </Link>
+              </LinkButton>
               <Button type="submit" disabled={saving}>
                 <Upload size={16} />
                 {saving

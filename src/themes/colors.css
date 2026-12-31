@@ -30,13 +30,4 @@
   --error-border: var(--color-red-200);
   --border-hover: color-mix(in oklab, var(--border) 70%, var(--text));
   --border-subtle: color-mix(in oklab, var(--border) 66.6667%, transparent);
-
-  /* Compatibilidad con las vistas actuales hasta migrar sus clases. */
-  --brand: var(--primary);
-  --brand-soft: #fbe5d8;
-  --paper: var(--background);
-  --paper-soft: var(--surface);
-  --ink: var(--text);
-  --ink-soft: var(--text-muted);
-  --sage: var(--accent);
 }
