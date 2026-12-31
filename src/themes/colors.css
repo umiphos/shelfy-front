@@ -31,3 +31,11 @@
   --border-hover: color-mix(in oklab, var(--border) 70%, var(--text));
   --border-subtle: color-mix(in oklab, var(--border) 66.6667%, transparent);
 }
+
+/* Ejemplo con tonos existentes. Solo aplica durante la edición activa. */
+:root[data-season="san-valentin"] {
+  --background: #fbe5d8;
+  --accent: var(--primary);
+  --on-primary: var(--surface);
+  --on-secondary: var(--surface);
+}
