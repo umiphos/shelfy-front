@@ -101,6 +101,11 @@ function ProductDetail({ slug, productId }) {
     categories.find((c) => c.id === product.category_id)?.name ||
     "General / Otros";
   const main = images[active] || images[0];
+  const details = [
+    ["Características", product.characteristics],
+    ["Color", product.color],
+    ["Talla", product.size],
+  ].filter(([, value]) => value);
   return (
     <div className="min-h-screen bg-background text-text">
       <Nameplate />
@@ -136,7 +141,7 @@ function ProductDetail({ slug, productId }) {
                     aria-label={`Ver imagen ${i + 1}`}
                     aria-pressed={i === active}
                     onClick={() => setActive(i)}
-                    className={`size-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === active ? "border-primary" : "border-transparent"}`}
+                    className="size-20 shrink-0 overflow-hidden rounded-xl border-2 border-transparent aria-pressed:border-primary"
                   >
                     <img
                       src={imageUrl(img.url)}
@@ -166,35 +171,16 @@ function ProductDetail({ slug, productId }) {
                 {product.description}
               </p>
             )}
-            {(product.characteristics ||
-              product.color ||
-              product.size ||
-              product.shipping) && (
+            {(details.length > 0 || product.shipping) && (
               <div className="mt-7 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface">
-                {product.characteristics && (
-                  <div className="p-4">
+                {details.map(([label, value]) => (
+                  <div key={label} className="p-4">
                     <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
-                      Características
+                      {label}
                     </span>
-                    <p className="mt-1 text-sm">{product.characteristics}</p>
+                    <p className="mt-1 text-sm">{value}</p>
                   </div>
-                )}
-                {product.color && (
-                  <div className="p-4">
-                    <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
-                      Color
-                    </span>
-                    <p className="mt-1 text-sm">{product.color}</p>
-                  </div>
-                )}
-                {product.size && (
-                  <div className="p-4">
-                    <span className="text-xs font-bold uppercase tracking-wide text-text-muted">
-                      Talla
-                    </span>
-                    <p className="mt-1 text-sm">{product.size}</p>
-                  </div>
-                )}
+                ))}
                 {product.shipping && (
                   <div className="flex gap-3 p-4">
                     <Truck size={18} className="text-primary" />

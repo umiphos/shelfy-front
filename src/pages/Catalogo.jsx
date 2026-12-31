@@ -121,7 +121,7 @@ function Catalogo() {
                 key={c}
                 aria-pressed={category === c}
                 onClick={() => setCategory(c)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${category === c ? "bg-primary text-on-primary" : "border border-border-subtle bg-surface text-text-muted hover:border-border-hover"}`}
+                className="shrink-0 rounded-full border border-border-subtle bg-surface px-4 py-2 text-xs font-bold text-text-muted transition hover:border-border-hover aria-pressed:border-0 aria-pressed:bg-primary aria-pressed:text-on-primary"
               >
                 {c}
               </button>
