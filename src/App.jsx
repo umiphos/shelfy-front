@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Season from "./themes/Season";
 import Home from "./pages/Home";
 import Registro from "./pages/Registro";
 import Login from "./pages/Login";
@@ -11,6 +12,7 @@ import Catalogo from "./pages/Catalogo";
 export default function App() {
   return (
     <BrowserRouter>
+      <Season />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/registro" element={<Registro />} />

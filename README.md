@@ -66,7 +66,7 @@ Usa `ErrorMessage` para avisos de error y `--error`, `--error-soft` y
    foco al navegar con Tab. Compara las etiquetas de disponibilidad.
 2. Cambia temporalmente `--primary` y `--background` en local y recarga.
    Comprueba los botones principales, el fondo y el contenido de la etiqueta
-   `meta[name="theme-color"]`, que se calcula al iniciar la aplicación.
+   `meta[name="theme-color"]`, que se actualiza al iniciar y al cambiar de tema.
 3. Verifica que cambiar la marca conserva los colores de disponibilidad.
    Prueba pasar el cursor y presionar un botón principal. Pulsa la etiqueta
    de un campo para enfocarlo. Abre «Ver público» desde el panel y comprueba
@@ -80,3 +80,61 @@ Usa `ErrorMessage` para avisos de error y `--error`, `--error-soft` y
    Abre los formularios de alta y edición, cambia la casilla de envío y revisa
    el aviso al seleccionar una imagen de más de 2 MB. Cancela sin guardar.
 6. Revierte los valores de prueba y recarga antes de publicar.
+
+## Temporadas
+
+En `src/themes/config.js`, cambia `settings.mode` y publica el frontend.
+La configuración incluida deja la apariencia base en producción.
+
+| Modo | Resultado |
+| --- | --- |
+| `"default"` | Desactiva todas las temporadas y sus controles. |
+| `"manual"` | Solo admite el identificador de `settings.selected` si está vigente. |
+| `"auto"` | Usa la primera edición habilitada y vigente para la sección, en orden de lista. |
+
+Las fechas de inicio y fin son inclusivas en `America/Mexico_City`. Se usa
+el reloj del dispositivo. Una fecha inválida, un rango invertido o una
+selección sin coincidencias deja la apariencia base si no hay otra edición
+elegible. El modo manual tampoco permite saltar las fechas. El navegador
+vuelve a consultar el día al cambiar el minuto y al recuperar la pestaña.
+Esta regla visual no sustituye una validación de servidor para un futuro panel.
+
+### Agregar una edición
+
+1. Copia una entrada de `editions`. Usa un identificador estable, un nombre
+   visible y fechas completas `AAAA-MM-DD`. Por ejemplo, una campaña puede
+   empezar el `2027-12-26` y terminar el `2028-01-02`. Cada edición requiere
+   su propio intervalo. Pon `enabled: false` para deshabilitarla.
+2. Elige las secciones en `sections`. Usa `home` para inicio, `catalog` para
+   el catálogo, `product` para la ficha y `auth` para registro y acceso.
+   Autenticación solo admite colores. Panel y gestión quedan fuera.
+3. En `src/themes/colors.css` copia el selector de San Valentín y sustituye
+   su identificador. Sobrescribe solo los colores necesarios y verifica
+   contraste de texto, botones y foco. Con `palette: false` conserva la
+   paleta base incluso con adornos activos.
+4. En `decoration` usa un icono importado de Lucide o `null` para ocultarlo.
+   Con `motion: false` queda estático. El diseño de los dos extremos y la
+   animación breve están en `src/themes/season.css`.
+
+La franja superior permite volver al tema base y reactivar la edición vigente.
+La elección se guarda por identificador y fecha de inicio en ese navegador.
+La preferencia de movimiento vale para todas las ediciones. Con reducción
+de movimiento del sistema, los adornos quedan estáticos. Si falla el acceso
+a localStorage, las preferencias duran hasta recargar la pestaña.
+
+### Validar localmente sin esperar a febrero
+
+1. En tu copia local usa `mode: "manual"` y `selected: "san-valentin"`.
+   En `.env.local` agrega `VITE_SEASON_DATE=2027-02-01` y reinicia
+   `npm run dev`. La compilación de producción ignora esta simulación.
+2. Repite con el 31 de enero, 1 y 14 de febrero y 15 de febrero de 2027,
+   reiniciando Vite al cambiar la fecha. Solo los dos días de febrero
+   dentro del intervalo deben mostrar la franja. Repite en modo automático.
+3. En móvil y escritorio prueba portada, catálogo, producto y acceso.
+   Comprueba que apagar el tema restaura la apariencia base y que puedes
+   reactivarlo. Recarga y navega al panel y de vuelta. El panel siempre
+   debe quedar sin franja y sin colores de temporada.
+4. Desactiva solo las animaciones y verifica que los corazones permanecen.
+   Activa la reducción de movimiento del sistema y verifica que no se mueven.
+   Prueba también con almacenamiento bloqueado y navega sin recargar.
+5. Elimina la variable local y restaura `mode: "default"` antes de publicar.

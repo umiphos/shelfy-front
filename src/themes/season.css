@@ -1,0 +1,31 @@
+.season-edges {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0.75rem;
+  color: var(--accent);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.season-edges svg {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .season-edges[data-motion="true"] svg {
+    animation: season-float 2s ease-in-out 2;
+  }
+
+  .season-edges svg:last-child {
+    animation-delay: 0.25s;
+  }
+}
+
+@keyframes season-float {
+  50% {
+    transform: translateY(-5px) rotate(10deg);
+  }
+}
