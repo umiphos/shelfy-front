@@ -1,0 +1,30 @@
+:root {
+  /* Paleta base. Se conservan los tonos actuales durante la transición. */
+  --primary: #f15a24;
+  --secondary: var(--text);
+  --accent: #9bb8a5;
+  --background: #f7f3e8;
+  --surface: #fffdf7;
+  --text: #173f35;
+  --text-muted: #587169;
+  --border: color-mix(in oklab, var(--text) 15%, transparent);
+
+  /* Estados y acciones */
+  --primary-hover: color-mix(in oklab, var(--primary) 90%, var(--text));
+  --primary-active: color-mix(in oklab, var(--primary) 80%, var(--text));
+  --focus: var(--primary);
+  --success: var(--accent);
+  --warning: var(--primary);
+  --error: var(--color-red-700);
+  --info: var(--text);
+  --whatsapp: #25d366;
+
+  /* Compatibilidad con las vistas actuales hasta migrar sus clases. */
+  --brand: var(--primary);
+  --brand-soft: #fbe5d8;
+  --paper: var(--background);
+  --paper-soft: var(--surface);
+  --ink: var(--text);
+  --ink-soft: var(--text-muted);
+  --sage: var(--accent);
+}
