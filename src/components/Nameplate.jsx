@@ -43,22 +43,22 @@ function Nameplate({ children }) {
           type="button"
           className="grid size-10 place-items-center rounded-full border border-border-subtle md:hidden"
           onClick={() => setOpen(!open)}
-          aria-label="Abrir menú"
+          aria-expanded={open}
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
         >
           {open ? <X size={19} /> : <Menu size={19} />}
         </button>
       </div>
       {open && (
         <div className="border-t border-border-subtle bg-background px-5 py-3 md:hidden">
-          {" "}
           <div className="mx-auto flex max-w-6xl flex-col gap-1">
             {children || (
               <Link
-                to="/login"
+                to={publicCatalog ? "/" : "/login"}
                 onClick={() => setOpen(false)}
                 className="rounded-xl px-3 py-3 font-semibold"
               >
-                Iniciar sesión
+                {publicCatalog ? "Inicio" : "Iniciar sesión"}
               </Link>
             )}
           </div>

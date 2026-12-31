@@ -12,7 +12,7 @@ import {
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import { API_BASE, getStoredUser, sessionFetch } from "../lib/api";
-import { Button, Card, Field, Input } from "../components/UI";
+import { Button, Card, Field, Input, LinkButton } from "../components/UI";
 
 function Panel() {
   const navigate = useNavigate();
@@ -165,6 +165,7 @@ function Panel() {
               <LinkButton
                 to={`/catalogo/${catalog.slug}`}
                 target="_blank"
+                rel="noopener"
                 variant="dark"
               >
                 <ExternalLink size={16} /> Ver público
@@ -264,17 +265,6 @@ function Panel() {
       </main>
       <SiteFooter />
     </div>
-  );
-}
-function LinkButton({ to, children, ...props }) {
-  return (
-    <Link
-      to={to}
-      {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition ${props.className || ""}`}
-    >
-      {children}
-    </Link>
   );
 }
 export default Panel;

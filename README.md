@@ -54,7 +54,8 @@ descripciones (`--text-muted`) y contornos (`--border`).
 Los botones y enlaces de `UI.jsx` comparten tamaños y variantes. Los campos
 comparten borde y foco. Usa las clases del tema en los componentes nuevos.
 Para ajustar los indicadores de inventario revisa `--success`, `--warning`
-y `--warning-soft`. Las páginas pendientes de migración aún usan alias
+y `--warning-soft`. Sus valores son independientes de la marca.
+Las páginas pendientes de migración aún usan alias
 y algunos colores fijos.
 
 ### Validación manual
@@ -65,4 +66,8 @@ y algunos colores fijos.
 2. Cambia temporalmente `--primary` y `--background` en local y recarga.
    Comprueba los botones principales, el fondo y el contenido de la etiqueta
    `meta[name="theme-color"]`, que se calcula al iniciar la aplicación.
-3. Revierte los valores de prueba y recarga antes de publicar.
+3. Verifica que cambiar la marca conserva los colores de disponibilidad.
+   Prueba pasar el cursor y presionar un botón principal. Pulsa la etiqueta
+   de un campo para enfocarlo. Abre «Ver público» desde el panel y comprueba
+   que «Inicio» en el menú móvil del catálogo lleva a la portada.
+4. Revierte los valores de prueba y recarga antes de publicar.
