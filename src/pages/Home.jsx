@@ -126,15 +126,11 @@ function Home() {
                 enlace con tus clientes.
               </p>
               <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-on-secondary/75">
-                <span className="flex items-center gap-1.5">
-                  <Check size={14} className="text-primary" /> Fotos
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check size={14} className="text-primary" /> Precio
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check size={14} className="text-primary" /> Existencias
-                </span>
+                {["Fotos", "Precio", "Existencias"].map((label) => (
+                  <span key={label} className="flex items-center gap-1.5">
+                    <Check size={14} className="text-primary" /> {label}
+                  </span>
+                ))}
               </div>
             </div>
             <div className="rounded-3xl border border-border-subtle bg-primary/10 p-7">
