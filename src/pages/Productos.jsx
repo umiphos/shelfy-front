@@ -6,7 +6,7 @@ import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
 import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
 import { ownerAvailability } from "../lib/availability";
-import { Button, Card } from "../components/UI";
+import { Card, ErrorMessage, LinkButton } from "../components/UI";
 
 function Productos() {
   const navigate = useNavigate();
@@ -72,31 +72,28 @@ function Productos() {
     setProducts((p) => p.filter((x) => x.id !== id));
   }
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-background text-text">
       <Nameplate>
         <Link
           to="/panel"
-          className="rounded-full px-3.5 py-2 text-sm font-medium text-ink/60 hover:bg-ink/5"
+          className="rounded-full px-3.5 py-2 text-sm font-medium text-text-muted hover:bg-text/5"
         >
           <ArrowLeft size={15} /> Panel
         </Link>
-        <Link
-          to="/productos/nuevo"
-          className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-paper"
-        >
+        <LinkButton to="/productos/nuevo" className="px-4 py-2">
           <Plus size={16} /> Agregar
-        </Link>
+        </LinkButton>
       </Nameplate>
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">
               {catalog?.name || "Catálogo"}
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold">
               Mis productos
             </h1>
-            <p className="mt-2 text-sm text-ink-soft">
+            <p className="mt-2 text-sm text-text-muted">
               Administra lo que aparece en tu catálogo público.
             </p>
           </div>
@@ -104,38 +101,33 @@ function Productos() {
             <Link
               to={`/catalogo/${catalog.slug}`}
               target="_blank"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-ink/60 hover:text-ink"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
             >
               Ver público <ExternalLink size={15} />
             </Link>
           )}
         </div>
         {message && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {message}
-          </div>
+          <ErrorMessage className="mt-6">{message}</ErrorMessage>
         )}
         {loading ? (
-          <p className="py-16 text-center text-sm text-ink/50">
+          <p className="py-16 text-center text-sm text-text-muted">
             Cargando productos…
           </p>
         ) : products.length === 0 ? (
           <Card className="mt-8 p-10 text-center">
-            <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+            <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
               <Plus />
             </div>
             <h2 className="mt-5 font-display text-2xl font-bold">
               Todavía no tienes productos
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink-soft">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-muted">
               Agrega el primero y aparecerá en tu catálogo público.
             </p>
-            <Link
-              to="/productos/nuevo"
-              className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-semibold text-paper"
-            >
+            <LinkButton to="/productos/nuevo" className="mt-6 py-3">
               Agregar producto
-            </Link>
+            </LinkButton>
           </Card>
         ) : (
           <div className="mt-8 space-y-3">
@@ -145,7 +137,7 @@ function Productos() {
               return (
                 <Card key={p.id} className="group p-3 sm:p-4">
                   <div className="flex items-center gap-4">
-                    <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-ink/5 sm:size-24">
+                    <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-text/5 sm:size-24">
                       {cover ? (
                         <img
                           src={imageUrl(cover.url)}
@@ -153,7 +145,7 @@ function Productos() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="grid h-full place-items-center text-[10px] font-bold uppercase text-ink/30">
+                        <div className="grid h-full place-items-center text-[10px] font-bold uppercase text-text-muted">
                           Sin foto
                         </div>
                       )}
@@ -165,8 +157,8 @@ function Productos() {
                         </h2>
                         <StatusBadge label={a.label} variant={a.variant} />
                       </div>
-                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/55">
-                        <span className="font-semibold text-ink">
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
+                        <span className="font-semibold text-text">
                           ${p.price}
                         </span>
                         <span>{p.category}</span>
@@ -175,14 +167,14 @@ function Productos() {
                     <div className="flex shrink-0 items-center gap-1">
                       <Link
                         to={`/productos/${p.id}/editar`}
-                        className="grid size-10 place-items-center rounded-full text-ink/50 hover:bg-brand-soft hover:text-brand"
+                        className="grid size-10 place-items-center rounded-full text-text-muted hover:bg-primary/10 hover:text-primary"
                         title="Editar"
                       >
                         <Edit3 size={17} />
                       </Link>
                       <button
                         onClick={() => del(p.id, p.name)}
-                        className="grid size-10 place-items-center rounded-full text-ink/40 hover:bg-red-50 hover:text-red-600"
+                        className="grid size-10 place-items-center rounded-full text-text-muted hover:bg-error-soft hover:text-error"
                         title="Eliminar"
                       >
                         <Trash2 size={17} />

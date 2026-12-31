@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, LogIn, ShieldCheck } from "lucide-react";
 import SiteFooter from "../components/SiteFooter";
 import { API_BASE } from "../lib/api";
-import { Button, Card, Field, Input } from "../components/UI";
+import { Button, Card, ErrorMessage, Field, Input } from "../components/UI";
 
 function Login() {
   const navigate = useNavigate();
@@ -41,38 +41,38 @@ function Login() {
     }
   }
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-background text-text">
       <div className="mx-auto max-w-6xl px-5 py-6 sm:px-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-ink/60 hover:text-ink"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
         >
           <ArrowLeft size={16} /> Precio Inbox
         </Link>
       </div>
       <main className="mx-auto grid max-w-5xl gap-10 px-5 pb-16 pt-6 sm:px-6 lg:grid-cols-5 lg:items-center">
         <section className="lg:col-span-2">
-          <span className="grid size-12 place-items-center rounded-2xl bg-ink text-paper">
+          <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-on-secondary">
             <LogIn />
           </span>
-          <p className="mt-6 text-xs font-bold uppercase tracking-[.16em] text-brand">
+          <p className="mt-6 text-xs font-bold uppercase tracking-[.16em] text-primary">
             Tu mostrador
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold leading-tight">
             Vuelve a tu catálogo.
           </h1>
-          <p className="mt-4 text-sm leading-6 text-ink-soft">
+          <p className="mt-4 text-sm leading-6 text-text-muted">
             Administra productos, fotos, precios y disponibilidad desde un solo
             lugar.
           </p>
-          <div className="mt-7 flex items-center gap-2 text-sm font-semibold text-ink/60">
-            <ShieldCheck size={17} className="text-brand" /> Acceso seguro con
+          <div className="mt-7 flex items-center gap-2 text-sm font-semibold text-text-muted">
+            <ShieldCheck size={17} className="text-primary" /> Acceso seguro con
             tu cuenta
           </div>
         </section>
         <Card className="p-6 sm:p-8 lg:col-span-3">
           <h2 className="font-display text-2xl font-bold">Iniciar sesión</h2>
-          <p className="mt-2 text-sm text-ink-soft">Accede a tu catálogo.</p>
+          <p className="mt-2 text-sm text-text-muted">Accede a tu catálogo.</p>
           <form className="mt-7 space-y-5" onSubmit={submit}>
             <Field label="Correo electrónico">
               <Input name="email" type="email" autoComplete="email" required />
@@ -85,20 +85,16 @@ function Login() {
                 required
               />
             </Field>
-            {message && (
-              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {message}
-              </div>
-            )}
+            {message && <ErrorMessage>{message}</ErrorMessage>}
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? "Entrando..." : "Iniciar sesión"}
             </Button>
           </form>
-          <p className="mt-6 text-center text-sm text-ink/55">
+          <p className="mt-6 text-center text-sm text-text-muted">
             ¿No tienes cuenta?{" "}
             <Link
               to="/registro"
-              className="font-semibold text-brand hover:underline"
+              className="font-semibold text-primary hover:underline"
             >
               Crea una
             </Link>

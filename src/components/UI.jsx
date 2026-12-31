@@ -130,3 +130,17 @@ export function Field({ label, hint, children }) {
     </div>
   );
 }
+
+export function ErrorMessage({ className, children }) {
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "rounded-xl border border-error-border bg-error-soft px-4 py-3 text-sm text-error",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

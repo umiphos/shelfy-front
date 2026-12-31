@@ -55,8 +55,9 @@ Los botones y enlaces de `UI.jsx` comparten tamaños y variantes. Los campos
 comparten borde y foco. Usa las clases del tema en los componentes nuevos.
 Para ajustar los indicadores de inventario revisa `--success`, `--warning`
 y `--warning-soft`. Sus valores son independientes de la marca.
-La portada, el catálogo y la ficha pública usan la paleta central. Las vistas
-de autenticación y administración aún conservan algunos estilos anteriores.
+Las vistas públicas, la autenticación y el panel usan la misma paleta.
+Usa `ErrorMessage` para avisos de error y `--error`, `--error-soft` y
+`--error-border` para ajustar sus colores.
 
 ### Validación manual
 
@@ -74,4 +75,8 @@ de autenticación y administración aún conservan algunos estilos anteriores.
    Filtra por categoría, busca un nombre sin resultados y limpia la búsqueda.
    Abre un producto, cambia la foto si hay varias y revisa las acciones
    de compartir y pedir por WhatsApp cuando estén disponibles.
-5. Revierte los valores de prueba y recarga antes de publicar.
+5. En local, revisa registro, inicio de sesión y el aviso de credenciales
+   incorrectas. En el panel, comprueba el enlace público y la lista de productos.
+   Abre los formularios de alta y edición, cambia la casilla de envío y revisa
+   el aviso al seleccionar una imagen de más de 2 MB. Cancela sin guardar.
+6. Revierte los valores de prueba y recarga antes de publicar.
