@@ -3,10 +3,8 @@ export function publicAvailability(product) {
     return { label: "Agotado", variant: "soldout" };
   }
   if (product.quantity >= 5) return { label: "5+", variant: "available" };
-  return {
-    label: "Disponible",
-    variant: product.quantity <= 1 ? "low" : "available",
-  };
+  if (product.quantity === 1) return { label: "¡Última pieza!", variant: "low" };
+  return { label: "Disponible", variant: "available" };
 }
 
 export function ownerAvailability(product) {
