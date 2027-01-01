@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
-import { API_BASE, imageUrl, sessionFetch } from "../lib/api";
+import { imageUrl } from "../lib/api";
+import { ownerAvailability } from "../lib/availability";
 import { Button, Card, ErrorMessage } from "./UI";
 
 export default function ProductOrder({
-  catalogId,
+  featuredLimit,
   products,
   images,
   onCancel,
@@ -34,28 +35,10 @@ export default function ProductOrder({
     setSaving(true);
     setError("");
     try {
-      const response = await sessionFetch(
-        `${API_BASE}/api/products/${catalogId}/order`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            previous: products.map((p) => p.id),
-            ordered: draft.map((p) => p.id),
-          }),
-        },
-      );
-      if (response.status === 409) {
-        setError(
-          "El catálogo cambió. Recarga la página antes de volver a ordenar.",
-        );
-        return;
-      }
-      if (!response.ok) throw new Error();
-      onSave(draft);
+      await onSave(draft);
       window.scrollTo({ top: 0 });
-    } catch {
-      setError("No se pudo confirmar el orden. Intenta guardar de nuevo.");
+    } catch (err) {
+      setError(err.message);
     } finally {
       setSaving(false);
     }
@@ -63,6 +46,15 @@ export default function ProductOrder({
 
   return (
     <section className="mt-6 space-y-2">
+      {featuredLimit != null && (
+        <>
+          <h2 className="font-display text-xl font-bold">Ordenar destacados</h2>
+          <p className="text-sm text-text-muted">
+            Cupo: {featuredLimit}. Los agotados conservan su lugar. Los que
+            superen el cupo quedan suspendidos hasta que haya espacio.
+          </p>
+        </>
+      )}
       <p className="mb-4 text-sm text-text-muted">
         Arrastra los productos o usa las flechas. Los nuevos se agregan al
         final.
@@ -103,6 +95,12 @@ export default function ProductOrder({
             )}
             <div className="min-w-0 flex-1 text-sm font-semibold">
               <p className="break-words">{p.name}</p>
+              {featuredLimit != null && index >= featuredLimit && (
+                <p className="text-xs text-text-muted">Suspendido por límite</p>
+              )}
+              {featuredLimit != null && ownerAvailability(p).variant === "soldout" && (
+                <p className="text-xs text-text-muted">Agotado</p>
+              )}
               {p.status === "hidden" && (
                 <span className="text-xs text-text-muted">Oculto</span>
               )}

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Search, SlidersHorizontal, Store } from "lucide-react";
+import { Search, SlidersHorizontal, Star, Store } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import { Input } from "../components/UI";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
 import { API_BASE, DEMO_CATALOG_SLUG, imageUrl, productPath } from "../lib/api";
+import { featuredProducts } from "../lib/featured";
 import { publicAvailability } from "../lib/availability";
 
 function Filters({ options, selected, onSelect }) {
@@ -98,6 +99,57 @@ function Catalogo() {
       ),
     [products, category, subcategory, query],
   );
+  const { selected, limit } = featuredProducts(products);
+  const featured = category === null && subcategory === null && !query
+    ? selected.slice(0, limit).filter((p) => publicAvailability(p).variant !== "soldout")
+    : [];
+
+  function renderProduct(p) {
+    const a = publicAvailability(p);
+    const cover = images[p.id]?.[0];
+    return (
+      <Link
+        to={productPath(catalog.slug, p.id)}
+        key={p.id}
+        className="group overflow-hidden rounded-2xl border border-border-subtle bg-surface transition hover:-translate-y-1 hover:border-border-hover hover:shadow-xl hover:shadow-text/8"
+      >
+        <div className="relative aspect-square overflow-hidden bg-text/5">
+          {cover ? (
+            <img
+              src={imageUrl(cover.url)}
+              alt={p.name}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="grid h-full place-items-center text-xs font-bold uppercase text-text-muted">
+              Sin foto
+            </div>
+          )}
+          {a.variant !== "available" && (
+            <StatusBadge
+              label={a.label}
+              variant={a.variant}
+              className="absolute bottom-3 right-3"
+            />
+          )}
+        </div>
+        <div className="p-4">
+          <p className="line-clamp-2 min-h-10 font-display text-sm font-bold leading-5 sm:text-base">
+            {p.name}
+          </p>
+          <div className="mt-3 flex items-end justify-between gap-2">
+            <span className="font-display text-lg font-bold">
+              ${p.price}
+            </span>
+            <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-text-muted">
+              {p.subcategory || p.category}
+            </span>
+          </div>
+        </div>
+      </Link>
+    );
+  }
+
   if (loading)
     return (
       <>
@@ -164,6 +216,20 @@ function Catalogo() {
             />
           </label>
         </div>
+        {featured.length > 0 && (
+          <>
+            <section className="mt-7 rounded-2xl bg-primary/5 py-4" aria-label="Productos destacados">
+              <h2 className="mb-3 flex items-center gap-2 px-3 font-display text-xl font-bold">
+                <Star size={19} className="text-primary" fill="currentColor" aria-hidden="true" />
+                Productos destacados
+              </h2>
+              <div className="grid auto-cols-[calc((100%_-_0.75rem)/2)] grid-flow-col gap-3 overflow-x-auto py-2 sm:auto-cols-[calc((100%_-_1.5rem)/3)] lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-4 lg:gap-5">
+                {featured.map(renderProduct)}
+              </div>
+            </section>
+            <h2 className="mt-7 font-display text-xl font-bold">Todos los productos</h2>
+          </>
+        )}
         {filtered.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-border-subtle bg-surface p-12 text-center">
             <SlidersHorizontal className="mx-auto text-text-muted" />
@@ -178,51 +244,7 @@ function Catalogo() {
           </div>
         ) : (
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-            {filtered.map((p) => {
-              const a = publicAvailability(p);
-              const cover = images[p.id]?.[0];
-              return (
-                <Link
-                  to={productPath(catalog.slug, p.id)}
-                  key={p.id}
-                  className="group overflow-hidden rounded-2xl border border-border-subtle bg-surface transition hover:-translate-y-1 hover:border-border-hover hover:shadow-xl hover:shadow-text/8"
-                >
-                  <div className="relative aspect-square overflow-hidden bg-text/5">
-                    {cover ? (
-                      <img
-                        src={imageUrl(cover.url)}
-                        alt={p.name}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="grid h-full place-items-center text-xs font-bold uppercase text-text-muted">
-                        Sin foto
-                      </div>
-                    )}
-                    {a.variant !== "available" && (
-                      <StatusBadge
-                        label={a.label}
-                        variant={a.variant}
-                        className="absolute bottom-3 right-3"
-                      />
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <p className="line-clamp-2 min-h-10 font-display text-sm font-bold leading-5 sm:text-base">
-                      {p.name}
-                    </p>
-                    <div className="mt-3 flex items-end justify-between gap-2">
-                      <span className="font-display text-lg font-bold">
-                        ${p.price}
-                      </span>
-                      <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-text-muted">
-                        {p.subcategory || p.category}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+            {filtered.map(renderProduct)}
           </div>
         )}
       </main>
