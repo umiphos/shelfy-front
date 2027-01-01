@@ -18,7 +18,7 @@ function Nameplate({ children }) {
             P
           </span>
           <span className="font-display text-[15px] font-bold tracking-tight">
-            Precio Inbox
+            PrecioInbox
           </span>
         </Link>
         <nav className="hidden items-center gap-2 md:flex">

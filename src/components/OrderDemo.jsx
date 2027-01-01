@@ -58,7 +58,7 @@ function OrderDemo() {
         >
           <MessageCircle size={18} />
           <span>
-            Ejemplo: Hola 👋 quiero pedir: <strong>Café artesanal de Colima — $180</strong>
+            ¡Hola! Vi «<strong>Café artesanal de Colima</strong>» en tu catálogo. ¿Está disponible?
           </span>
         </div>
       </div>

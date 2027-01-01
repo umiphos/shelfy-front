@@ -70,7 +70,7 @@ function Panel() {
       setCount(0);
       setName("");
     } catch {
-      setMessage("No se pudo conectar con el servidor.");
+      setMessage("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setSaving(false);
     }
@@ -128,11 +128,11 @@ function Panel() {
               Primer paso
             </p>
             <h1 className="mt-2 font-display text-4xl font-bold">
-              Crea tu catálogo.
+              ¿Cómo se llama tu negocio?
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-6 text-text-muted">
-              Elige el nombre público con el que tus clientes te encontrarán.
-              Después podrás agregar productos.
+              Escribe el nombre que quieres que vean tus clientes al abrir
+              el catálogo. Después podrás agregar tus productos.
             </p>
             <Card className="mt-8 p-6 sm:p-8">
               <form onSubmit={create} className="space-y-5">
@@ -162,7 +162,7 @@ function Panel() {
                   {catalog.name}
                 </h1>
                 <p className="mt-2 text-sm text-text-muted">
-                  Tu mostrador digital está listo.
+                  Comparte este enlace para que tus clientes vean tu catálogo.
                 </p>
               </div>
               <LinkButton
@@ -171,7 +171,7 @@ function Panel() {
                 rel="noopener"
                 variant="dark"
               >
-                <ExternalLink size={16} /> Ver público
+                <ExternalLink size={16} /> Ver catálogo público
               </LinkButton>
             </div>
             {message && (
@@ -228,7 +228,7 @@ function Panel() {
                   Agregar producto
                 </h2>
                 <p className="mt-2 text-sm text-on-primary/70">
-                  Publica una nueva pieza en tu catálogo.
+                  Agrega una foto, el precio y los detalles.
                 </p>
                 <span className="mt-6 inline-block text-xs font-bold">
                   Empezar →
@@ -258,7 +258,7 @@ function Panel() {
                   Ver catálogo
                 </h2>
                 <p className="mt-2 text-sm text-text-muted">
-                  Mira exactamente lo que verán tus clientes.
+                  Ve tu catálogo como lo ven tus clientes.
                 </p>
                 <span className="mt-6 inline-block text-xs font-bold text-primary">
                   Abrir →

@@ -5,7 +5,6 @@ import {
   MessageCircle,
   Package,
   Smartphone,
-  Zap,
 } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import { LinkButton } from "../components/UI";
@@ -16,23 +15,23 @@ import { DEMO_CATALOG_SLUG, getStoredUser } from "../lib/api";
 const benefits = [
   [
     "01",
-    "Precios en vivo",
-    "Cambia un precio y se actualiza al instante en todo tu catálogo. Sin capturas, sin PDFs viejos.",
+    "Muestra tu trabajo",
+    "Sube una foto y cuenta cómo hiciste esa pieza o qué lleva tu receta.",
   ],
   [
     "02",
-    "Disponibilidad clara",
-    "Tus clientes ven si hay piezas disponibles antes de escribirte.",
+    "Comparte tu catálogo",
+    "Pon el enlace en tus redes o mándalo al grupo de tu colonia.",
   ],
   [
     "03",
-    "Pedido en un toque",
-    "Cada producto puede abrir WhatsApp con el mensaje listo para confirmar.",
+    "Descubre productos",
+    "Abre el catálogo que te compartieron y busca por nombre o categoría.",
   ],
   [
     "04",
-    "Sin apps para el cliente",
-    "Un enlace que abre en el navegador. Nada que descargar.",
+    "Recomienda",
+    "¿Viste algo que le gustaría a alguien? Comparte el enlace del producto.",
   ],
 ];
 function Home() {
@@ -53,23 +52,23 @@ function Home() {
         <section className="grid items-center gap-12 py-14 md:grid-cols-12 md:py-20">
           <div className="rise md:col-span-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[.15em] text-primary">
-              <span className="size-1.5 rounded-full bg-primary" /> Catálogo vivo
+              <span className="size-1.5 rounded-full bg-primary" /> Desde Colima
             </span>
             <h1 className="mt-5 max-w-[18ch] font-display text-[2.65rem] font-bold leading-[1.06] tracking-tight sm:text-5xl">
-              Tu catálogo, siempre a la mano de tus clientes.
+              Comparte lo que haces y vendes.
             </h1>
             <p className="mt-5 max-w-[43ch] text-[15px] leading-7 text-text-muted">
-              Muestra cada producto con su precio, disponibilidad y un solo
-              toque para pedir por WhatsApp. Sin apps que instalar ni fricción
-              para tu cliente.
+              ¿Preparas pan, tejes a mano o vendes café? Reúne tus productos
+              en un catálogo y comparte el enlace. Así tus clientes pueden ver
+              qué tienes y escribirte por WhatsApp.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <LinkButton
-                to="/registro"
+                to={user ? "/panel" : "/registro"}
                 size="lg"
                 className="font-bold shadow-lg shadow-primary/15"
               >
-                Crear mi catálogo <ArrowRight size={16} />
+                {user ? "Ir a mi catálogo" : "Crear mi catálogo"} <ArrowRight size={16} />
               </LinkButton>
               <LinkButton
                 to={`/catalogo/${DEMO_CATALOG_SLUG}`}
@@ -78,11 +77,6 @@ function Home() {
               >
                 Ver catálogo de ejemplo
               </LinkButton>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-muted">
-              <span>✓ Precios al día</span>
-              <span>✓ WhatsApp</span>
-              <span>✓ Listo en minutos</span>
             </div>
           </div>
           <div
@@ -94,10 +88,10 @@ function Home() {
         </section>
         <section className="border-t border-border-subtle py-16">
           <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">
-            Por qué Precio Inbox
+            Nuestra comunidad
           </p>
           <h2 className="mt-2 max-w-xl font-display text-2xl font-bold sm:text-3xl">
-            Todo lo que tu mostrador necesita, en un solo lugar.
+            Hay muchas formas de participar.
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map(([n, t, b]) => (
@@ -119,11 +113,11 @@ function Home() {
                 <Package size={20} />
               </span>
               <h2 className="mt-7 max-w-lg font-display text-2xl font-bold">
-                Un enlace. Todos tus productos.
+                ¿Cambió el precio o se agotó un producto?
               </h2>
               <p className="mt-3 max-w-lg text-sm leading-6 text-on-secondary/65">
-                Actualiza tu catálogo desde tu panel y comparte siempre el mismo
-                enlace con tus clientes.
+                Haz el cambio en tu panel. Quienes ya tienen el enlace verán
+                los datos actualizados cuando vuelvan a abrirlo.
               </p>
               <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-on-secondary/75">
                 {["Fotos", "Precio", "Existencias"].map((label) => (
@@ -136,33 +130,34 @@ function Home() {
             <div className="rounded-3xl border border-border-subtle bg-primary/10 p-7">
               <MessageCircle className="text-primary" />
               <h3 className="mt-6 font-display text-xl font-bold">
-                Directo a WhatsApp
+                Habla con quien vende
               </h3>
               <p className="mt-2 text-sm leading-6 text-text-muted">
-                Tu cliente no necesita aprender nada nuevo. Toca, pregunta y
-                listo.
+                Si ves el botón de WhatsApp, puedes preguntar por una talla
+                o acordar la entrega directamente con quien vende.
               </p>
             </div>
           </div>
         </section>
         <section className="rounded-3xl bg-secondary px-6 py-12 text-center sm:px-8">
           <h2 className="mx-auto max-w-[23ch] font-display text-2xl font-bold text-on-secondary sm:text-3xl">
-            Abre tu mostrador digital hoy mismo.
+            Aquí también hay lugar para ti.
           </h2>
           <p className="mx-auto mt-3 max-w-[46ch] text-sm leading-6 text-on-secondary/65">
-            Crea tu catálogo en minutos y empieza a recibir pedidos por
-            WhatsApp.
+            PrecioInbox nació en Colima para reunir a vendedores, productores,
+            artesanos y emprendedores con sus clientes. Si te gusta lo que
+            alguien hace, comparte su catálogo. Así más gente conoce su trabajo.
           </p>
           <LinkButton
-            to="/registro"
+            to={user ? "/panel" : "/registro"}
             size="lg"
             className="mt-7 font-bold"
           >
-            <Zap size={16} /> Crear mi catálogo
+            {user ? "Ir a mi catálogo" : "Crear mi catálogo"}
           </LinkButton>
         </section>
       </main>
-      <SiteFooter note="Catálogo digital por WhatsApp" />
+      <SiteFooter />
     </div>
   );
 }
