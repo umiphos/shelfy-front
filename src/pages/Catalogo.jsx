@@ -197,11 +197,13 @@ function Catalogo() {
                         Sin foto
                       </div>
                     )}
-                    <StatusBadge
-                      label={a.label}
-                      variant={a.variant}
-                      className="absolute left-3 top-3"
-                    />
+                    {a.variant !== "available" && (
+                      <StatusBadge
+                        label={a.label}
+                        variant={a.variant}
+                        className="absolute left-3 top-3"
+                      />
+                    )}
                   </div>
                   <div className="p-4">
                     <p className="line-clamp-2 min-h-10 font-display text-sm font-bold leading-5 sm:text-base">
