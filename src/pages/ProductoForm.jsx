@@ -16,6 +16,8 @@ import {
   Textarea,
 } from "../components/UI";
 
+const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+
 const initial = {
   name: "",
   price: "",
@@ -44,7 +46,7 @@ function ProductEditor({ productId }) {
   const [categories, setCategories] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [previous, setPrevious] = useState([]);
-  const [savedId, setSavedId] = useState(productId);
+  const [original, setOriginal] = useState(null);
   const [message, setMessage] = useState("");
   const [imageMessage, setImageMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -96,6 +98,7 @@ function ProductEditor({ productId }) {
           if (!response.ok) throw new Error();
           const p = await response.json();
           if (cancelled) return;
+          setOriginal(p);
           setForm({
             name: p.name || "",
             price: p.price ?? "",
@@ -145,7 +148,7 @@ function ProductEditor({ productId }) {
       setImageMessage("Puedes agregar hasta 5 imágenes por producto.");
       return;
     }
-    if (selected.some((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || !f.size)) {
+    if (selected.some((f) => !imageTypes.includes(f.type) || !f.size)) {
       setImageMessage("Elige fotos JPG, PNG o WebP que no estén vacías.");
       return;
     }
@@ -179,9 +182,8 @@ function ProductEditor({ productId }) {
       return;
     }
     setSaving(true);
-    let productSaved = false;
     try {
-      const payload = {
+      const product = {
         catalog_id: catalog.id,
         name: form.name,
         price: Number(form.price),
@@ -196,46 +198,28 @@ function ProductEditor({ productId }) {
         shipping: form.shipping,
         whatsapp: form.whatsapp || null,
       };
-      const r = await sessionFetch(
-        savedId
-          ? `${API_BASE}/api/products/${savedId}`
-          : `${API_BASE}/api/products`,
-        {
-          method: savedId ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-      const d = await r.json();
-      if (!r.ok) {
-        setMessage(d.detail || "No se pudo guardar el producto.");
-        return;
-      }
-      productSaved = true;
-      setSavedId(d.id);
       const order = photos.map((photo) => photo.id ?? null);
-      if (order.length !== previous.length || order.some((id, i) => id !== previous[i])) {
-        const fd = new FormData();
-        fd.append("gallery", JSON.stringify({ previous, order }));
-        for (const photo of photos) {
-          if (photo.file) fd.append("files", photo.file);
-        }
-        const ir = await sessionFetch(`${API_BASE}/api/products/${d.id}/images`, {
-          method: "PUT",
-          body: fd,
-        });
-        if (!ir.ok) {
-          const data = await ir.json();
-          const reason = typeof data.detail === "string" ? data.detail : "Inténtalo de nuevo.";
-          setMessage(`Producto guardado. No se guardaron las fotos. ${reason}`);
-          return;
-        }
+      const body = new FormData();
+      body.append("payload", JSON.stringify({
+        product_id: productId, product, original, previous, order,
+      }));
+      for (const photo of photos) {
+        if (photo.file) body.append("files", photo.file);
+      }
+      const response = await sessionFetch(`${API_BASE}/api/products/with-images`, {
+        method: "POST",
+        body,
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        setMessage(typeof error?.detail === "string"
+          ? error.detail
+          : "No se pudo guardar el producto y sus fotos.");
+        return;
       }
       navigate("/productos");
     } catch {
-      setMessage(productSaved
-        ? "Producto guardado. No pudimos confirmar las fotos. Revisa tu conexión y vuelve a guardar."
-        : "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
+      setMessage("No pudimos confirmar el guardado. Revisa Mis productos antes de volver a intentarlo.");
     } finally {
       setSaving(false);
     }
@@ -444,7 +428,7 @@ function ProductEditor({ productId }) {
                   type="file"
                   disabled={saving}
                   className="sr-only"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept={imageTypes.join(",")}
                   multiple
                   onChange={selectFiles}
                 />
