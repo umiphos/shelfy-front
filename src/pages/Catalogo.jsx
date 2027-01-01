@@ -5,7 +5,7 @@ import Nameplate from "../components/Nameplate";
 import { Input } from "../components/UI";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
-import { API_BASE, imageUrl, productPath } from "../lib/api";
+import { API_BASE, DEMO_CATALOG_SLUG, imageUrl, productPath } from "../lib/api";
 import { publicAvailability } from "../lib/availability";
 
 function Filters({ options, selected, onSelect }) {
@@ -133,9 +133,13 @@ function Catalogo() {
               </h1>
               <p className="mt-3 text-sm text-on-secondary/60">
                 {products.length}{" "}
-                {products.length === 1 ? "producto" : "productos"} disponibles en
-                el catálogo.
+                {products.length === 1 ? "producto" : "productos"} en el catálogo.
               </p>
+              {catalog.slug === DEMO_CATALOG_SLUG && (
+                <p className="mt-2 text-sm text-on-secondary/80">
+                  Catálogo de demostración. Los productos y precios son ficticios.
+                </p>
+              )}
             </div>
           </div>
         </section>

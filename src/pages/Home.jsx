@@ -11,7 +11,7 @@ import Nameplate from "../components/Nameplate";
 import { LinkButton } from "../components/UI";
 import SiteFooter from "../components/SiteFooter";
 import OrderDemo from "../components/OrderDemo";
-import { getStoredUser } from "../lib/api";
+import { DEMO_CATALOG_SLUG, getStoredUser } from "../lib/api";
 
 const benefits = [
   [
@@ -72,7 +72,7 @@ function Home() {
                 Crear mi catálogo <ArrowRight size={16} />
               </LinkButton>
               <LinkButton
-                href="/catalogo/dummy"
+                to={`/catalogo/${DEMO_CATALOG_SLUG}`}
                 size="lg"
                 variant="outline"
               >
