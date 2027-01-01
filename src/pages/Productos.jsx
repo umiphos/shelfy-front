@@ -6,12 +6,14 @@ import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
 import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
 import { ownerAvailability } from "../lib/availability";
-import { Card, ErrorMessage, LinkButton } from "../components/UI";
+import ProductOrder from "../components/ProductOrder";
+import { Button, Card, ErrorMessage, LinkButton } from "../components/UI";
 
 function Productos() {
   const navigate = useNavigate();
   const [catalog, setCatalog] = useState(null);
   const [products, setProducts] = useState([]);
+  const [ordering, setOrdering] = useState(false);
   const [images, setImages] = useState({});
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -74,9 +76,11 @@ function Productos() {
   return (
     <div className="min-h-screen bg-background text-text">
       <Nameplate catalog={catalog}>
-        <LinkButton to="/productos/nuevo" className="px-4 py-2">
-          <Plus size={16} /> Agregar producto
-        </LinkButton>
+        {!ordering && (
+          <LinkButton to="/productos/nuevo" className="px-4 py-2">
+            <Plus size={16} /> Agregar producto
+          </LinkButton>
+        )}
       </Nameplate>
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -123,8 +127,24 @@ function Productos() {
               Agregar producto
             </LinkButton>
           </Card>
+        ) : ordering ? (
+          <ProductOrder
+            catalogId={catalog.id}
+            products={products}
+            images={images}
+            onCancel={() => setOrdering(false)}
+            onSave={(ordered) => {
+              setProducts(ordered);
+              setOrdering(false);
+            }}
+          />
         ) : (
           <div className="mt-8 space-y-3">
+            {products.length > 1 && (
+              <Button variant="outline" onClick={() => setOrdering(true)}>
+                Ordenar productos
+              </Button>
+            )}
             {products.map((p) => {
               const a = ownerAvailability(p);
               const cover = images[p.id]?.[0];
