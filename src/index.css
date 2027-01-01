@@ -17,12 +17,14 @@
   --color-primary-active: var(--primary-active);
   --color-focus: var(--focus);
   --color-success: var(--success);
+  --color-soldout: var(--soldout);
   --color-warning: var(--warning);
   --color-error: var(--error);
   --color-info: var(--info);
   --color-whatsapp: var(--whatsapp);
   --color-on-primary: var(--on-primary);
   --color-on-secondary: var(--on-secondary);
+  --color-on-soldout: var(--on-soldout);
   --color-surface-hover: var(--surface-hover);
   --color-on-whatsapp: var(--on-whatsapp);
   --color-whatsapp-shadow: var(--whatsapp-shadow);

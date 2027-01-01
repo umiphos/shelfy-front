@@ -14,6 +14,7 @@
   --primary-active: color-mix(in oklab, var(--primary) 80%, var(--text));
   --focus: var(--primary);
   --success: #9bb8a5;
+  --soldout: #27272a;
   --warning: #f15a24;
   --error: var(--color-red-700);
   --info: #173f35;
@@ -21,6 +22,7 @@
 
   --on-primary: var(--background);
   --on-secondary: var(--background);
+  --on-soldout: var(--color-white);
   --surface-hover: var(--color-white);
   --on-whatsapp: var(--color-white);
   --whatsapp-shadow: var(--color-green-900);
