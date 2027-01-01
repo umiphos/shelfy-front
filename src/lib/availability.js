@@ -2,7 +2,6 @@ export function publicAvailability(product) {
   if (product.status === "sold_out" || product.quantity === 0) {
     return { label: "Agotado", variant: "soldout" };
   }
-  if (product.quantity >= 5) return { label: "5+", variant: "available" };
   if (product.quantity === 1) return { label: "¡Última pieza!", variant: "low" };
   return { label: "Disponible", variant: "available" };
 }
