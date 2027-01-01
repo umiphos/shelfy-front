@@ -5,7 +5,7 @@ import Nameplate from "../components/Nameplate";
 import { Button, LinkButton } from "../components/UI";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
-import { API_BASE, imageUrl, productPath } from "../lib/api";
+import { API_BASE, DEMO_CATALOG_SLUG, imageUrl, productPath } from "../lib/api";
 import { publicAvailability } from "../lib/availability";
 import { whatsappOrderLink } from "../lib/whatsapp";
 
@@ -186,6 +186,11 @@ function ProductDetail({ slug, productId }) {
                   </div>
                 )}
               </div>
+            )}
+            {slug === DEMO_CATALOG_SLUG && (
+              <p className="mt-6 text-sm text-text-muted">
+                Producto de demostración. No está a la venta.
+              </p>
             )}
             <div className="mt-7 space-y-3">
               {product.whatsapp && (

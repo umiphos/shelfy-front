@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, MousePointer2 } from "lucide-react";
+import demoCoffee from "../assets/demo-cafe.webp";
 
 function OrderDemo() {
   const [step, setStep] = useState(0);
@@ -27,28 +28,30 @@ function OrderDemo() {
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-success" />
               <span className="text-sm font-semibold">
-                Ferretería El Tornillo
+                Mercado Colima
               </span>
             </div>
             <span className="rounded-full bg-success/25 px-2.5 py-1 text-[10px] font-bold uppercase">
-              En línea
+              Demo
             </span>
           </div>
           <div className="relative p-4">
             <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-text/5">
-              <div className="grid h-full place-items-center text-sm font-semibold text-text/30">
-                Foto del producto
-              </div>
+              <img
+                src={demoCoffee}
+                alt="Café artesanal de Colima, producto de demostración"
+                className="h-full w-full object-cover"
+              />
               {step >= 1 && (
                 <span className="absolute right-8 top-8 grid size-9 place-items-center rounded-full bg-primary text-on-primary shadow-lg">
                   <MousePointer2 size={17} />
                 </span>
               )}
             </div>
-            <p className="mt-3 font-semibold">Producto de ejemplo</p>
+            <p className="mt-3 font-semibold">Café artesanal de Colima</p>
             <div className="mt-1 flex items-center justify-between">
-              <span className="font-display font-bold">$249</span>
-              <span className="text-xs text-text/50">Categoría</span>
+              <span className="font-display font-bold">$180</span>
+              <span className="text-xs text-text/50">Café</span>
             </div>
           </div>
         </div>
@@ -57,7 +60,7 @@ function OrderDemo() {
         >
           <MessageCircle size={18} />
           <span>
-            Hola 👋 quiero pedir: <strong>Producto de ejemplo — $249</strong>
+            Ejemplo: Hola 👋 quiero pedir: <strong>Café artesanal de Colima — $180</strong>
           </span>
         </div>
       </div>
