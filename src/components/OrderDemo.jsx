@@ -28,12 +28,10 @@ function OrderDemo() {
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-success" />
               <span className="text-sm font-semibold">
-                Mercado Colima
+                Demo
               </span>
             </div>
-            <span className="rounded-full bg-success/25 px-2.5 py-1 text-[10px] font-bold uppercase">
-              Demo
-            </span>
+
           </div>
           <div className="relative p-4">
             <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-text/5">

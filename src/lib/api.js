@@ -1,5 +1,5 @@
 export const API_BASE = import.meta.env.VITE_API_BASE_URL;
-export const DEMO_CATALOG_SLUG = "demo-precioinbox";
+export const DEMO_CATALOG_SLUG = "demo";
 
 export function productPath(slug, productId) {
   return `/catalogo/${encodeURIComponent(slug)}/${encodeURIComponent(productId)}`;
