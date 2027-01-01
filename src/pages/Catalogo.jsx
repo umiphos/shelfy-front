@@ -201,7 +201,7 @@ function Catalogo() {
                       <StatusBadge
                         label={a.label}
                         variant={a.variant}
-                        className="absolute left-3 top-3"
+                        className="absolute bottom-3 right-3"
                       />
                     )}
                   </div>
