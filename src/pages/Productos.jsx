@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
+import { ArrowUpDown, Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
@@ -141,7 +141,12 @@ function Productos() {
         ) : (
           <div className="mt-8 space-y-3">
             {products.length > 1 && (
-              <Button variant="outline" onClick={() => setOrdering(true)}>
+              <Button
+                variant="outline"
+                className="border-primary/40 bg-primary/10 hover:border-primary hover:bg-primary/20"
+                onClick={() => setOrdering(true)}
+              >
+                <ArrowUpDown size={18} className="text-primary" aria-hidden="true" />
                 Ordenar productos
               </Button>
             )}
