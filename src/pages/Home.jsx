@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Check,
@@ -38,16 +37,7 @@ function Home() {
   const user = getStoredUser();
   return (
     <div className="min-h-screen bg-background text-text">
-      <Nameplate>
-        {user ? (
-          <Link to="/panel">Mi catálogo</Link>
-        ) : (
-          <>
-            <Link to="/login">Iniciar sesión</Link>
-            <Link to="/registro">Crear mi catálogo</Link>
-          </>
-        )}
-      </Nameplate>
+      <Nameplate />
       <main className="mx-auto max-w-6xl px-5 sm:px-6">
         <section className="grid items-center gap-12 py-14 md:grid-cols-12 md:py-20">
           <div className="rise md:col-span-6">

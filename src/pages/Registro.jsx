@@ -1,6 +1,7 @@
+import Nameplate from "../components/Nameplate";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Mail, ShieldCheck } from "lucide-react";
 import SiteFooter from "../components/SiteFooter";
 import { API_BASE } from "../lib/api";
 import {
@@ -45,14 +46,7 @@ function Registro() {
   }
   return (
     <div className="min-h-screen bg-background text-text">
-      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
-        >
-          <ArrowLeft size={16} /> PrecioInbox
-        </Link>
-      </div>
+      <Nameplate />
       <main className="mx-auto grid max-w-5xl gap-10 px-5 pb-16 pt-6 sm:px-6 lg:grid-cols-5 lg:items-center">
         <section className="lg:col-span-2">
           <span className="grid size-12 place-items-center rounded-2xl bg-primary text-on-primary">

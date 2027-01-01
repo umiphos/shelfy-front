@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ImagePlus, X, Upload } from "lucide-react";
+import { ImagePlus, Upload } from "lucide-react";
+import ProductPhotos from "../components/ProductPhotos";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
-import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
+import { API_BASE, getStoredUser, sessionFetch } from "../lib/api";
 import {
   Button,
   Card,
@@ -30,15 +31,20 @@ const initial = {
   whatsapp: "",
 };
 function ProductoForm() {
-  const navigate = useNavigate();
   const { productId } = useParams();
+  return <ProductEditor key={productId ?? "new"} productId={productId} />;
+}
+
+function ProductEditor({ productId }) {
+  const navigate = useNavigate();
   const editing = Boolean(productId);
   const [catalog, setCatalog] = useState(null);
   const [form, setForm] = useState(initial);
   const [categoryError, setCategoryError] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [existing, setExisting] = useState([]);
-  const [files, setFiles] = useState([]);
+  const [photos, setPhotos] = useState([]);
+  const [previous, setPrevious] = useState([]);
+  const [savedId, setSavedId] = useState(productId);
   const [message, setMessage] = useState("");
   const [imageMessage, setImageMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -49,6 +55,7 @@ function ProductoForm() {
       navigate("/login");
       return;
     }
+    let cancelled = false;
     Promise.all([
       fetch(`${API_BASE}/api/categories`).then(async (r) => {
         if (!r.ok) throw new Error();
@@ -76,6 +83,7 @@ function ProductoForm() {
       }),
     ])
       .then(async ([cats, cat]) => {
+        if (cancelled) return;
         setCategories(cats);
         if (!cat) {
           navigate("/panel");
@@ -87,6 +95,7 @@ function ProductoForm() {
           );
           if (!response.ok) throw new Error();
           const p = await response.json();
+          if (cancelled) return;
           setForm({
             name: p.name || "",
             price: p.price ?? "",
@@ -103,13 +112,22 @@ function ProductoForm() {
           });
           const imgs = await sessionFetch(
             `${API_BASE}/api/products/${productId}/images`,
-          ).then((r) => r.json());
-          setExisting(imgs || []);
+          );
+          if (!imgs.ok) throw new Error();
+          const gallery = await imgs.json();
+          if (cancelled) return;
+          setPrevious(gallery.map((photo) => photo.id));
+          setPhotos(gallery);
         }
         setCatalog(cat);
       })
-      .catch(() => setMessage("No se pudo cargar la información."))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) setMessage("No se pudo cargar la información.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, [navigate, editing, productId]);
   function change(e) {
     const { name, value, type, checked } = e.target;
@@ -123,8 +141,12 @@ function ProductoForm() {
   function selectFiles(e) {
     const selected = Array.from(e.target.files || []);
     e.target.value = "";
-    if (existing.length + files.length + selected.length > 5) {
+    if (photos.length + selected.length > 5) {
       setImageMessage("Puedes agregar hasta 5 imágenes por producto.");
+      return;
+    }
+    if (selected.some((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || !f.size)) {
+      setImageMessage("Elige fotos JPG, PNG o WebP que no estén vacías.");
       return;
     }
     const tooBig = selected.find((f) => f.size > 2 * 1024 * 1024);
@@ -133,18 +155,8 @@ function ProductoForm() {
       return;
     }
     setImageMessage("");
-    setFiles((f) => [...f, ...selected]);
-  }
-  function removeSelected(index) {
-    setFiles((current) => current.filter((_, i) => i !== index));
-    setImageMessage("");
-  }
-  async function removeExisting(id) {
-    const r = await sessionFetch(`${API_BASE}/api/products/images/${id}`, {
-      method: "DELETE",
-    });
-    if (r.ok) setExisting((x) => x.filter((i) => i.id !== id));
-    else setImageMessage("No se pudo eliminar la imagen.");
+    const additions = selected.map((file) => ({ file, key: crypto.randomUUID() }));
+    setPhotos((current) => [...current, ...additions]);
   }
   const categoryId = form.category_id === "" ? null : Number(form.category_id);
   const category = categories.find((c) => c.id === categoryId);
@@ -157,16 +169,17 @@ function ProductoForm() {
   async function submit(e) {
     e.preventDefault();
     setMessage("");
-    if (!catalog || !category) return;
+    if (saving || !catalog || !category) return;
     if (unavailable) {
       setMessage("Elige otra subcategoría o selecciona «Sin subcategoría».");
       return;
     }
-    if (!editing && existing.length + files.length === 0) {
+    if (!editing && photos.length === 0) {
       setImageMessage("Agrega al menos una imagen antes de publicar.");
       return;
     }
     setSaving(true);
+    let productSaved = false;
     try {
       const payload = {
         catalog_id: catalog.id,
@@ -184,11 +197,11 @@ function ProductoForm() {
         whatsapp: form.whatsapp || null,
       };
       const r = await sessionFetch(
-        editing
-          ? `${API_BASE}/api/products/${productId}`
+        savedId
+          ? `${API_BASE}/api/products/${savedId}`
           : `${API_BASE}/api/products`,
         {
-          method: editing ? "PUT" : "POST",
+          method: savedId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
@@ -198,40 +211,38 @@ function ProductoForm() {
         setMessage(d.detail || "No se pudo guardar el producto.");
         return;
       }
-      for (const file of files) {
+      productSaved = true;
+      setSavedId(d.id);
+      const order = photos.map((photo) => photo.id ?? null);
+      if (order.length !== previous.length || order.some((id, i) => id !== previous[i])) {
         const fd = new FormData();
-        fd.append("file", file);
-        const ir = await sessionFetch(
-          `${API_BASE}/api/products/${d.id}/images`,
-          {
-            method: "POST",
-            body: fd,
-          },
-        );
+        fd.append("gallery", JSON.stringify({ previous, order }));
+        for (const photo of photos) {
+          if (photo.file) fd.append("files", photo.file);
+        }
+        const ir = await sessionFetch(`${API_BASE}/api/products/${d.id}/images`, {
+          method: "PUT",
+          body: fd,
+        });
         if (!ir.ok) {
-          const idata = await ir.json();
-          setMessage(idata.detail || "No se pudo subir una de las imágenes.");
+          const data = await ir.json();
+          const reason = typeof data.detail === "string" ? data.detail : "Inténtalo de nuevo.";
+          setMessage(`Producto guardado. No se guardaron las fotos. ${reason}`);
           return;
         }
       }
       navigate("/productos");
     } catch {
-      setMessage("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
+      setMessage(productSaved
+        ? "Producto guardado. No pudimos confirmar las fotos. Revisa tu conexión y vuelve a guardar."
+        : "No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setSaving(false);
     }
   }
   return (
     <div className="min-h-screen bg-background text-text">
-      <Nameplate>
-        <LinkButton
-          to="/productos"
-          variant="ghost"
-          className="px-4 py-2 font-medium text-text-muted"
-        >
-          <ArrowLeft size={15} /> Mis productos
-        </LinkButton>
-      </Nameplate>
+      <Nameplate catalog={catalog} />
       <main className="mx-auto max-w-4xl px-5 py-10 sm:px-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">
@@ -413,58 +424,15 @@ function ProductoForm() {
                   principal.
                 </p>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {existing.map((img, i) => (
-                  <div
-                    key={img.id}
-                    className="group relative aspect-square overflow-hidden rounded-2xl border border-border-subtle bg-text/5"
-                  >
-                    <img
-                      src={imageUrl(img.url)}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      aria-label={`Eliminar imagen ${i + 1}`}
-                      onClick={() => removeExisting(img.id)}
-                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-surface/90 text-error shadow"
-                    >
-                      <X size={15} />
-                    </button>
-                    {i === 0 && (
-                      <span className="absolute bottom-2 left-2 rounded-full bg-secondary px-2 py-1 text-[9px] font-bold text-on-secondary">
-                        PRINCIPAL
-                      </span>
-                    )}
-                  </div>
-                ))}
-                {files.map((file, i) => (
-                  <div
-                    key={`${file.name}-${i}`}
-                    className="relative aspect-square overflow-hidden rounded-2xl border border-primary/30 bg-primary/10"
-                  >
-                    <div className="grid h-full place-items-center px-2 pb-2 pt-10 text-center text-xs font-semibold text-primary">
-                      <span
-                        className="line-clamp-2 break-all"
-                        title={file.name}
-                      >
-                        {file.name}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeSelected(i)}
-                      disabled={saving}
-                      aria-label={`Quitar ${file.name}`}
-                      className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-surface/90 text-error shadow disabled:opacity-50"
-                    >
-                      <X size={15} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <label className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background p-8 text-center transition hover:border-primary/40 hover:bg-primary/5">
+              <ProductPhotos
+                photos={photos}
+                saving={saving}
+                onChange={(next) => {
+                  setPhotos(next);
+                  setImageMessage("");
+                }}
+              />
+              <label className="mt-5 flex cursor-pointer focus-within:ring-2 focus-within:ring-primary flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background p-8 text-center transition hover:border-primary/40 hover:bg-primary/5">
                 <ImagePlus className="text-primary" />
                 <span className="mt-2 text-sm font-semibold">
                   Agregar imágenes
@@ -474,7 +442,8 @@ function ProductoForm() {
                 </span>
                 <input
                   type="file"
-                  className="hidden"
+                  disabled={saving}
+                  className="sr-only"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
                   onChange={selectFiles}
