@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowUpDown, Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
+import { ArrowUpDown, Star, Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
 import { API_BASE, getStoredUser, imageUrl, sessionFetch } from "../lib/api";
 import { ownerAvailability } from "../lib/availability";
+import { featuredProducts } from "../lib/featured";
 import ProductOrder from "../components/ProductOrder";
 import { Button, Card, ErrorMessage, LinkButton } from "../components/UI";
 
@@ -17,6 +18,64 @@ function Productos() {
   const [images, setImages] = useState({});
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const { selected, limit } = featuredProducts(products);
+  const isFeatured = ordering === "featured";
+
+  async function saveOrder(kind, ordered) {
+    const previous = kind === "featured" ? selected : products;
+    const response = await sessionFetch(
+      `${API_BASE}/api/products/${catalog.id}/${kind}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          previous: previous.map((p) => p.id),
+          ordered: ordered.map((p) => p.id),
+        }),
+      },
+    ).catch(() => null);
+    if (response?.status === 409) {
+      throw new Error("El catálogo cambió. Recarga la página.");
+    }
+    if (!response?.ok) throw new Error("No se pudo guardar. Recarga e intenta de nuevo.");
+    if (kind === "featured") {
+      const positions = new Map(ordered.map((p, i) => [p.id, i + 1]));
+      setProducts((items) => items.map((p) => ({
+        ...p,
+        featured_position: positions.get(p.id) ?? null,
+      })));
+    } else {
+      setProducts(ordered);
+    }
+    setOrdering(false);
+    setNotice(null);
+  }
+
+  async function toggleFeatured(product) {
+    const remove = selected.includes(product);
+    if (!remove && selected.length >= limit) {
+      setNotice({
+        id: product.id,
+        text: limit === 5
+          ? "Ya ocupaste los 5 espacios. Quita un destacado para elegir otro."
+          : "Cupo completo. Quita un destacado o publica más productos.",
+      });
+      return;
+    }
+    setBusy(true);
+    try {
+      await saveOrder("featured", remove
+        ? selected.filter((p) => p !== product)
+        : [...selected, product]);
+    } catch (err) {
+      setNotice({ id: product.id, text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   useEffect(() => {
     const u = getStoredUser();
     if (!u) {
@@ -64,10 +123,13 @@ function Productos() {
       )
     )
       return;
+    setBusy(true);
     const r = await sessionFetch(`${API_BASE}/api/products/${id}`, {
       method: "DELETE",
-    });
-    if (!r.ok) {
+    }).catch(() => null);
+    setBusy(false);
+    setNotice(null);
+    if (!r?.ok) {
       setMessage("No se pudo eliminar el producto.");
       return;
     }
@@ -129,29 +191,44 @@ function Productos() {
           </Card>
         ) : ordering ? (
           <ProductOrder
-            catalogId={catalog.id}
-            products={products}
+            featuredLimit={isFeatured ? limit : undefined}
+            products={isFeatured ? selected : products}
             images={images}
             onCancel={() => setOrdering(false)}
-            onSave={(ordered) => {
-              setProducts(ordered);
-              setOrdering(false);
-            }}
+            onSave={(ordered) => saveOrder(ordering, ordered)}
           />
         ) : (
           <div className="mt-8 space-y-3">
-            {products.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {products.length > 1 && (
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  className="border-primary/40 bg-primary/10 hover:border-primary hover:bg-primary/20"
+                  onClick={() => setOrdering("order")}
+                >
+                  <ArrowUpDown size={18} className="text-primary" aria-hidden="true" />
+                  Ordenar productos
+                </Button>
+              )}
               <Button
                 variant="outline"
+                disabled={busy || !selected.length}
                 className="border-primary/40 bg-primary/10 hover:border-primary hover:bg-primary/20"
-                onClick={() => setOrdering(true)}
+                onClick={() => setOrdering("featured")}
               >
-                <ArrowUpDown size={18} className="text-primary" aria-hidden="true" />
-                Ordenar productos
+                <Star size={18} className="text-primary" aria-hidden="true" />
+                Destacados ({Math.min(selected.length, limit)}/{limit})
               </Button>
-            )}
+            </div>
+            <p className="text-sm text-text-muted">
+              Usa la estrella para destacar un producto por cada 10 publicados o fracción, hasta 5.
+              {selected.length > limit && ` Suspendidos por límite: ${selected.length - limit}.`}
+            </p>
             {products.map((p) => {
               const a = ownerAvailability(p);
+              const index = selected.indexOf(p);
+              const action = index < 0 ? "Destacar" : "Quitar de destacados";
               const cover = images[p.id]?.[0];
               return (
                 <Card key={p.id} className="group p-3 sm:p-4">
@@ -182,8 +259,23 @@ function Productos() {
                         </span>
                         <span>{[p.category, p.subcategory].filter(Boolean).join(" · ")}</span>
                       </div>
+                      {index >= limit && (
+                        <p className="text-xs font-semibold">Suspendido por límite</p>
+                      )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="flex shrink-0 flex-col items-center gap-1 sm:flex-row">
+                      {p.status !== "hidden" && (
+                        <button
+                          title={action}
+                          aria-label={`${action}: ${p.name}`}
+                          aria-pressed={index >= 0}
+                          disabled={busy}
+                          onClick={() => toggleFeatured(p)}
+                          className="grid size-10 place-items-center rounded-full text-text-muted hover:bg-primary/10 aria-pressed:text-primary"
+                        >
+                          <Star size={19} fill={index >= 0 ? "currentColor" : "none"} />
+                        </button>
+                      )}
                       <Link
                         to={`/productos/${p.id}/editar`}
                         className="grid size-10 place-items-center rounded-full text-text-muted hover:bg-primary/10 hover:text-primary"
@@ -192,6 +284,7 @@ function Productos() {
                         <Edit3 size={17} />
                       </Link>
                       <button
+                        disabled={busy}
                         onClick={() => del(p.id, p.name)}
                         className="grid size-10 place-items-center rounded-full text-text-muted hover:bg-error-soft hover:text-error"
                         title="Eliminar"
@@ -200,6 +293,9 @@ function Productos() {
                       </button>
                     </div>
                   </div>
+                  {notice?.id === p.id && (
+                    <ErrorMessage className="mt-2">{notice.text}</ErrorMessage>
+                  )}
                 </Card>
               );
             })}
