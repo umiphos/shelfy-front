@@ -15,7 +15,7 @@ export function ownerAvailability(product) {
   if (product.status === "sold_out" || product.quantity === 0)
     return { label: "Agotado", variant: "soldout" };
   return {
-    label: `${product.quantity} disponibles`,
+    label: product.quantity === 1 ? "1 disponible" : `${product.quantity} disponibles`,
     variant: product.quantity <= 4 ? "low" : "available",
   };
 }

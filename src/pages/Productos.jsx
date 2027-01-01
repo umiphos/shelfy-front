@@ -58,7 +58,7 @@ function Productos() {
   async function del(id, name) {
     if (
       !window.confirm(
-        `Eliminar "${name}" es permanente y no se puede deshacer. ¿Continuar?`,
+        `¿Quieres eliminar «${name}»? Esta acción no se puede deshacer.`,
       )
     )
       return;
@@ -81,7 +81,7 @@ function Productos() {
           <ArrowLeft size={15} /> Panel
         </Link>
         <LinkButton to="/productos/nuevo" className="px-4 py-2">
-          <Plus size={16} /> Agregar
+          <Plus size={16} /> Agregar producto
         </LinkButton>
       </Nameplate>
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6">
@@ -94,7 +94,7 @@ function Productos() {
               Mis productos
             </h1>
             <p className="mt-2 text-sm text-text-muted">
-              Administra lo que aparece en tu catálogo público.
+              Actualiza fotos, precios y existencias desde aquí.
             </p>
           </div>
           {catalog && (
@@ -103,7 +103,7 @@ function Productos() {
               target="_blank"
               className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
             >
-              Ver público <ExternalLink size={15} />
+              Ver catálogo público <ExternalLink size={15} />
             </Link>
           )}
         </div>
@@ -114,16 +114,16 @@ function Productos() {
           <p className="py-16 text-center text-sm text-text-muted">
             Cargando productos…
           </p>
-        ) : products.length === 0 ? (
+        ) : message && !products.length ? null : products.length === 0 ? (
           <Card className="mt-8 p-10 text-center">
             <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
               <Plus />
             </div>
             <h2 className="mt-5 font-display text-2xl font-bold">
-              Todavía no tienes productos
+              ¿Qué te gustaría mostrar primero?
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-muted">
-              Agrega el primero y aparecerá en tu catálogo público.
+              Elige un producto y ten a la mano una foto, el precio y la cantidad disponible.
             </p>
             <LinkButton to="/productos/nuevo" className="mt-6 py-3">
               Agregar producto

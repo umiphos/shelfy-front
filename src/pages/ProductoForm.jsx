@@ -124,7 +124,7 @@ function ProductoForm() {
     const selected = Array.from(e.target.files || []);
     e.target.value = "";
     if (existing.length + files.length + selected.length > 5) {
-      setImageMessage("El producto puede tener máximo 5 imágenes.");
+      setImageMessage("Puedes agregar hasta 5 imágenes por producto.");
       return;
     }
     const tooBig = selected.find((f) => f.size > 2 * 1024 * 1024);
@@ -159,7 +159,7 @@ function ProductoForm() {
     setMessage("");
     if (!catalog || !category) return;
     if (unavailable) {
-      setMessage("Elige una subcategoría activa o selecciona Sin subcategoría.");
+      setMessage("Elige otra subcategoría o selecciona «Sin subcategoría».");
       return;
     }
     if (!editing && existing.length + files.length === 0) {
@@ -216,7 +216,7 @@ function ProductoForm() {
       }
       navigate("/productos");
     } catch {
-      setMessage("No se pudo conectar con el servidor.");
+      setMessage("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setSaving(false);
     }
@@ -241,7 +241,9 @@ function ProductoForm() {
             {editing ? "Edita tu producto" : "Agrega un producto"}
           </h1>
           <p className="mt-2 text-sm text-text-muted">
-            La foto y el nombre son lo primero que verá tu cliente.
+            {editing
+              ? "Revisa el precio y las existencias antes de guardar."
+              : "Agrega el nombre, precio, cantidad, categoría y al menos una foto."}
           </p>
         </div>
         {loading ? (
@@ -276,7 +278,7 @@ function ProductoForm() {
                     required
                   />
                 </Field>
-                <Field label="Cantidad">
+                <Field label="Cantidad disponible">
                   <Input
                     name="quantity"
                     type="number"
@@ -302,7 +304,7 @@ function ProductoForm() {
                       {!categories.length
                         ? "No hay categorías disponibles"
                         : form.category_id && !category
-                          ? "Categoría inactiva o inexistente. Selecciona otra"
+                          ? "Esta categoría ya no está disponible. Elige otra"
                           : "Selecciona una categoría"}
                     </option>
                     {categories.map((c) => (
@@ -327,7 +329,7 @@ function ProductoForm() {
                       <option value="">Sin subcategoría</option>
                       {unavailable && (
                         <option value={subcategoryId} disabled>
-                          Subcategoría inactiva. Elige otra o quítala.
+                          Esta subcategoría ya no está disponible. Elige otra o quítala.
                         </option>
                       )}
                       {children.map((c) => (
@@ -354,7 +356,7 @@ function ProductoForm() {
                     Información adicional
                   </h2>
                   <p className="mt-1 text-xs text-text-muted">
-                    Todo excepto el nombre es opcional.
+                    Los datos de esta sección son opcionales.
                   </p>
                 </div>
               </div>
@@ -399,7 +401,7 @@ function ProductoForm() {
                     onChange={change}
                     className="size-4 accent-primary"
                   />{" "}
-                  Permite entrega a domicilio
+                  Ofrezco entrega a domicilio
                 </label>
               </div>
             </Card>

@@ -35,7 +35,7 @@ function Login() {
       );
       navigate("/panel");
     } catch {
-      setMessage("No se pudo conectar con el servidor.");
+      setMessage("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setSaving(false);
     }
@@ -47,7 +47,7 @@ function Login() {
           to="/"
           className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
         >
-          <ArrowLeft size={16} /> Precio Inbox
+          <ArrowLeft size={16} /> PrecioInbox
         </Link>
       </div>
       <main className="mx-auto grid max-w-5xl gap-10 px-5 pb-16 pt-6 sm:px-6 lg:grid-cols-5 lg:items-center">
@@ -56,14 +56,14 @@ function Login() {
             <LogIn />
           </span>
           <p className="mt-6 text-xs font-bold uppercase tracking-[.16em] text-primary">
-            Tu mostrador
+            Tu espacio
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold leading-tight">
-            Vuelve a tu catálogo.
+            Qué gusto verte de nuevo.
           </h1>
           <p className="mt-4 text-sm leading-6 text-text-muted">
-            Administra productos, fotos, precios y disponibilidad desde un solo
-            lugar.
+            Entra para agregar productos, actualizar precios o compartir el
+            enlace de tu catálogo.
           </p>
           <div className="mt-7 flex items-center gap-2 text-sm font-semibold text-text-muted">
             <ShieldCheck size={17} className="text-primary" /> Acceso seguro con
@@ -72,7 +72,7 @@ function Login() {
         </section>
         <Card className="p-6 sm:p-8 lg:col-span-3">
           <h2 className="font-display text-2xl font-bold">Iniciar sesión</h2>
-          <p className="mt-2 text-sm text-text-muted">Accede a tu catálogo.</p>
+          <p className="mt-2 text-sm text-text-muted">Usa el correo con el que te registraste.</p>
           <form className="mt-7 space-y-5" onSubmit={submit}>
             <Field label="Correo electrónico">
               <Input name="email" type="email" autoComplete="email" required />
@@ -96,7 +96,7 @@ function Login() {
               to="/registro"
               className="font-semibold text-primary hover:underline"
             >
-              Crea una
+              Crear cuenta
             </Link>
           </p>
         </Card>

@@ -38,7 +38,7 @@ function Registro() {
       setSuccess(true);
       e.target.reset();
     } catch {
-      setMessage("No se pudo conectar con el servidor.");
+      setMessage("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setSaving(false);
     }
@@ -50,7 +50,7 @@ function Registro() {
           to="/"
           className="inline-flex items-center gap-2 text-sm font-semibold text-text-muted hover:text-text"
         >
-          <ArrowLeft size={16} /> Precio Inbox
+          <ArrowLeft size={16} /> PrecioInbox
         </Link>
       </div>
       <main className="mx-auto grid max-w-5xl gap-10 px-5 pb-16 pt-6 sm:px-6 lg:grid-cols-5 lg:items-center">
@@ -59,19 +59,19 @@ function Registro() {
             <Mail />
           </span>
           <p className="mt-6 text-xs font-bold uppercase tracking-[.16em] text-primary">
-            Empieza aquí
+            Comunidad PrecioInbox
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold leading-tight">
-            Crea tu catálogo y ponlo a trabajar.
+            Dale un espacio a lo que haces.
           </h1>
           <p className="mt-4 text-sm leading-6 text-text-muted">
-            Regístrate con tu correo. Verifica tu cuenta y después podrás crear
-            tu catálogo.
+            Crea tu cuenta y confirma tu correo. Después podrás armar tu
+            catálogo y compartirlo con tus clientes.
           </p>
           <div className="mt-7 space-y-3 text-sm text-text-muted">
             <div className="flex gap-3">
               <CheckCircle2 className="mt-0.5 shrink-0 text-primary" size={17} />
-              <span>Una URL pública para compartir.</span>
+              <span>Un enlace para compartir tu catálogo.</span>
             </div>
             <div className="flex gap-3">
               <CheckCircle2 className="mt-0.5 shrink-0 text-primary" size={17} />
@@ -79,7 +79,7 @@ function Registro() {
             </div>
             <div className="flex gap-3">
               <CheckCircle2 className="mt-0.5 shrink-0 text-primary" size={17} />
-              <span>Pedidos directos por WhatsApp.</span>
+              <span>Contacto directo por WhatsApp.</span>
             </div>
           </div>
         </section>
@@ -93,11 +93,11 @@ function Registro() {
                 Revisa tu correo
               </h2>
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-text-muted">
-                Te enviamos un enlace para verificar tu cuenta. Confírmalo y
-                después inicia sesión para crear tu catálogo.
+                Abre el enlace que te enviamos por correo para confirmar tu
+                cuenta. Después inicia sesión para crear tu catálogo.
               </p>
               <LinkButton to="/login" variant="dark" className="mt-7 py-3">
-                Ir a iniciar sesión
+                Iniciar sesión
               </LinkButton>
             </div>
           ) : (

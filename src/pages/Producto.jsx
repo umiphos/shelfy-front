@@ -34,7 +34,7 @@ function ProductDetail({ slug, productId }) {
           `${API_BASE}/api/products/public/${encodeURIComponent(slug)}/${encodeURIComponent(productId)}`,
         );
         if (!r.ok) {
-          setMessage("No se encontró el producto.");
+          setMessage("No encontramos este producto. Revisa el enlace.");
           return;
         }
         const p = await r.json();
@@ -201,7 +201,7 @@ function ProductDetail({ slug, productId }) {
                   rel="noreferrer"
                   className="flex w-full py-3.5 font-bold shadow-lg shadow-whatsapp-shadow/10"
                 >
-                  <MessageCircle size={18} /> Pedir por WhatsApp
+                  <MessageCircle size={18} /> Preguntar por WhatsApp
                 </LinkButton>
               )}
               <Button

@@ -46,12 +46,12 @@ function Catalogo() {
           `${API_BASE}/api/catalogs/public/${encodeURIComponent(slug)}`,
         );
         if (!cr.ok) {
-          setMessage("No se encontró el catálogo.");
+          setMessage("No encontramos este catálogo. Revisa el enlace.");
           return;
         }
         const c = await cr.json();
         if (!c) {
-          setMessage("No se encontró el catálogo.");
+          setMessage("No encontramos este catálogo. Revisa el enlace.");
           return;
         }
         setCatalog(c);
@@ -137,7 +137,7 @@ function Catalogo() {
               </p>
               {catalog.slug === DEMO_CATALOG_SLUG && (
                 <p className="mt-2 text-sm text-on-secondary/80">
-                  Catálogo de demostración. Los productos y precios son ficticios.
+                  Explora este catálogo de ejemplo. Los productos y precios son ficticios.
                 </p>
               )}
             </div>
@@ -168,10 +168,12 @@ function Catalogo() {
           <div className="mt-8 rounded-3xl border border-border-subtle bg-surface p-12 text-center">
             <SlidersHorizontal className="mx-auto text-text-muted" />
             <h2 className="mt-4 font-display text-xl font-bold">
-              No encontramos productos
+              {products.length ? "No encontramos coincidencias" : "Aún no hay productos publicados"}
             </h2>
             <p className="mt-2 text-sm text-text-muted">
-              Prueba con otra búsqueda o categoría.
+              {products.length
+                ? "Prueba con otro nombre o cambia los filtros."
+                : "Guarda este enlace para volver a consultar el catálogo."}
             </p>
           </div>
         ) : (
