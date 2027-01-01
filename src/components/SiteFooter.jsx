@@ -17,15 +17,18 @@ function SiteFooter({ note, showOrigin = false }) {
             Desde Colima, conectamos a quienes hacen y venden con quienes
             disfrutan descubrir y recomendar sus productos.
           </p>
+          <p className="mt-2 font-semibold text-text">
+            PrecioInbox es un producto de UMIPHOS.
+          </p>
           {note && <p className="mt-2 break-words">{note}</p>}
         </div>
         <div className="flex flex-wrap items-center justify-center gap-5 border-t border-border-subtle pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
           <div className="text-center">
-            <p className="mb-2 font-semibold text-text">Creado por</p>
+            <p className="mb-2 font-semibold text-text">Hecho por UMIPHOS</p>
             <div className="grid h-24 w-36 place-content-center overflow-hidden rounded-xl">
               <img
                 src={umiphos}
-                alt="UMIPHOS"
+                alt=""
                 width="827"
                 height="827"
                 className="w-64 max-w-none"
