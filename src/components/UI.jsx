@@ -102,7 +102,7 @@ export function Badge({ variant = "available", className, children }) {
   const styles = {
     available: "bg-success/25 text-text",
     low: "bg-warning-soft text-warning",
-    soldout: "bg-text/8 text-text/55",
+    soldout: "bg-soldout text-on-soldout",
     hidden: "bg-text/8 text-text/55",
     brand: "bg-primary text-on-primary",
   };
