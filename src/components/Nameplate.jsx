@@ -4,10 +4,9 @@ import { getStoredUser } from "../lib/api";
 import { useState } from "react";
 
 function Nameplate({ children, catalog }) {
-  const location = useLocation();
+  const { pathname: path } = useLocation();
   const [open, setOpen] = useState(false);
   const user = getStoredUser();
-  const path = location.pathname;
   const links = [["/", "Inicio"]];
   if (user) {
     links.push(["/panel", "Mi panel"]);

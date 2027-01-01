@@ -81,8 +81,9 @@ export default function ProductPhotos({ photos, onChange, saving }) {
                   setDrag({ from: i, to: i });
                 }}
                 onPointerMove={(e) => {
-                  if (drag?.from === i && drag.to !== target(e))
-                    setDrag({ from: i, to: target(e) });
+                  if (drag?.from !== i) return;
+                  const to = target(e);
+                  if (drag.to !== to) setDrag({ from: i, to });
                 }}
                 onPointerUp={(e) => {
                   if (drag?.from === i) move(i, target(e));
