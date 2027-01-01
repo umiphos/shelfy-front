@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
+import { Edit3, Plus, Trash2, ExternalLink } from "lucide-react";
 import Nameplate from "../components/Nameplate";
 import SiteFooter from "../components/SiteFooter";
 import StatusBadge from "../components/StatusBadge";
@@ -73,13 +73,7 @@ function Productos() {
   }
   return (
     <div className="min-h-screen bg-background text-text">
-      <Nameplate>
-        <Link
-          to="/panel"
-          className="rounded-full px-3.5 py-2 text-sm font-medium text-text-muted hover:bg-text/5"
-        >
-          <ArrowLeft size={15} /> Panel
-        </Link>
+      <Nameplate catalog={catalog}>
         <LinkButton to="/productos/nuevo" className="px-4 py-2">
           <Plus size={16} /> Agregar producto
         </LinkButton>

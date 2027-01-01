@@ -105,15 +105,7 @@ function Panel() {
     );
   return (
     <div className="min-h-screen bg-background text-text">
-      <Nameplate>
-        {catalog && (
-          <Link
-            to={`/catalogo/${catalog.slug}`}
-            className="rounded-full px-4 py-2 text-sm font-medium text-text-muted hover:bg-text/5"
-          >
-            Ver catálogo
-          </Link>
-        )}
+      <Nameplate catalog={catalog}>
         <button
           onClick={logout}
           className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-text-muted hover:bg-text/5"
