@@ -157,7 +157,7 @@ function Home() {
           </LinkButton>
         </section>
       </main>
-      <SiteFooter showOrigin={false} />
+      <SiteFooter showOrigin />
     </div>
   );
 }
