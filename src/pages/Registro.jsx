@@ -13,6 +13,8 @@ import {
   LinkButton,
 } from "../components/UI";
 
+const SHOW_ALPHA_NOTICE = import.meta.env.VITE_SHOW_ALPHA_NOTICE !== "false";
+
 function Registro() {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
@@ -118,6 +120,38 @@ function Registro() {
                     required
                   />
                 </Field>
+                {SHOW_ALPHA_NOTICE && (
+                  <section className="space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-4 text-sm leading-6">
+                    <h3 className="font-display text-base font-bold">
+                      ¡Estamos construyendo PrecioInbox! 🛠️
+                    </h3>
+                    <p>
+                      Actualmente nos encontramos en una etapa Alpha de pruebas.
+                      Puedes registrarte y explorar la plataforma, pero durante
+                      este periodo podrían presentarse errores, interrupciones o
+                      pérdida de información.
+                    </p>
+                    <p>
+                      Por el momento, no podemos garantizar la conservación ni la
+                      integridad de tus datos. Te recomendamos mantener un
+                      respaldo de la información y fotografías de tus productos.
+                    </p>
+                    <p>Gracias por ser parte de nuestros primeros pasos. 💛</p>
+                    <label className="flex cursor-pointer items-start gap-3 border-t border-primary/25 pt-3 font-semibold">
+                      <input
+                        type="checkbox"
+                        autoComplete="off"
+                        required
+                        className="mt-1 size-4 shrink-0 accent-primary"
+                      />
+                      <span>
+                        Entiendo que PrecioInbox está en etapa Alpha y que mi
+                        información podría modificarse o perderse durante las
+                        pruebas.
+                      </span>
+                    </label>
+                  </section>
+                )}
                 {message && <ErrorMessage>{message}</ErrorMessage>}
                 <Button type="submit" className="w-full" disabled={saving}>
                   {saving ? "Creando cuenta..." : "Crear cuenta"}
